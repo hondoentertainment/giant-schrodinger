@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   secrets-gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:

@@ -82,7 +82,7 @@ npm run lint              # ESLint
 | [JUDGE_MODEL.md](JUDGE_MODEL.md) | Scoring mode decisions |
 | [SETUP.md](SETUP.md) | Environment variables and backend setup |
 | [SETUP_BACKEND.md](SETUP_BACKEND.md) | Launch-gate backend checklist |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | GitHub Pages and Vercel |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Vercel production and the retired Pages redirect |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contributor workflow |
 | [EXPECTED_BEHAVIORS.md](EXPECTED_BEHAVIORS.md) | Feature QA expectations |
 | [MANUAL_TESTING_GUIDE.md](MANUAL_TESTING_GUIDE.md) | Manual testing instructions |

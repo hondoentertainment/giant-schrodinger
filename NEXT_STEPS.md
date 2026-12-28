@@ -118,7 +118,7 @@ This log tracks remaining work after the memes & videos mode pass and world-clas
 ## Completed Local Preflight
 
 - Use `npm run verify:release` for release preflight.
-- The command runs lint, unit tests, desktop E2E, and production build in the same order used by the GitHub Pages workflow.
+- The command runs lint, unit tests, desktop E2E, and production build in the same order used by `.github/workflows/ci.yml`.
 - Local Playwright workers are capped for stability on file-syncing workspaces.
 - Reconnect snapshot recovery and reveal-phase connection controls have focused unit coverage.
 - Share text now carries judge-mode, daily-challenge, and friend-score context.

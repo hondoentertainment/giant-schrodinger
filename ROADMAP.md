@@ -18,7 +18,7 @@ This roadmap turns the PRD into an implementation plan. Soft-launch gate is clea
 | Moderation (lightweight) | Shipped | Content reports + dashboard |
 | Progression / retention | Shipped | Streaks, next-unlock progress, daily share CTA |
 | Ranked / shop / tournaments | Cloud for signed-in players | Guests stay device-only. Not a public global ladder. Stripe web checkout when keys exist |
-| Production readiness | Soft-launch candidate | Hosted rehearsal + launch gate passed; Vercel + Pages auto-deploy. PostHog/Sentry/Pexels/Giphy keys still missing |
+| Production readiness | Soft-launch candidate | Hosted rehearsal + launch gate passed; Vercel is production. GitHub Pages redirects to Vercel. PostHog/Sentry/Pexels/Giphy keys still missing |
 | Native iOS shell | In-repo, unsigned | Capacitor `com.hondoentertainment.vennwithfriends`; TestFlight is owner-held. See [MOBILE_DEPLOYMENT.md](MOBILE_DEPLOYMENT.md) |
 
 ## Phase status summary
