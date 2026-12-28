@@ -23,7 +23,7 @@ A creative party game where players connect two prompts with one witty phrase. S
 | Area | Works without keys | Works with Gemini | Works with Supabase | Notes |
 |---|---|---|---|---|
 | Solo sessions | Yes | Yes | N/A | Core local loop works out of the box |
-| AI scoring | Mock fallback | Yes | Preferred via edge | Mock when Gemini unavailable |
+| AI scoring | Built-in House Judge | Yes | Preferred via edge | House Judge when Gemini unavailable |
 | Fusion images | Curated fallback | Yes | N/A | Falls back to curated fusion art |
 | Friend judging links | Basic/local fallback | N/A | Yes | Durable persistence needs Supabase |
 | Gallery (personal) | Yes | N/A | Optional | Local-first; enriched by backend judgements |
@@ -96,7 +96,7 @@ Without those keys the shop still opens. Checkout buttons say **Purchases unavai
 ## Known Live Limitations
 
 - **Multiplayer and durable friend judging** need Supabase env vars and `supabase/schema.sql` applied.
-- **AI scoring** needs Gemini (client or edge); otherwise mock scoring and curated fusion images.
+- **AI scoring** needs Gemini (client or edge); otherwise House Judge scoring and curated fusion images.
 - **Ranked, shop, and tournaments** sync for signed-in players after the Phase 9 migration. Guests stay on-device. They are not a public global ladder.
 - **Web Stripe** stays off until `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET` are set. Apple IAP is not in this build.
 - **Party Mode** and **community gallery** are not user-facing products (see PRD).

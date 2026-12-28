@@ -19,7 +19,7 @@ The app supports three useful runtime modes:
 If you launch without any env vars:
 
 - solo play works
-- AI scoring falls back to mock scoring
+- AI scoring falls back to House Judge scoring
 - fusion images fall back to curated theme art
 - friend judging uses local/basic behavior
 - realtime multiplayer is unavailable
@@ -89,8 +89,8 @@ VITE_GEMINI_API_KEY=your-gemini-api-key
 
 Current runtime behavior:
 
-- scoring uses `gemini-2.0-flash`
-- image generation uses `imagen-3.0-generate-002`
+- scoring uses `gemini-3.6-flash`
+- image generation still asks for `imagen-3.0-generate-002`, which Google shut down in November 2025, so rounds use the bundled fusion art
 - if Gemini is unavailable, the app falls back gracefully instead of blocking play
 
 ## 4. Pexels setup (optional, recommended)

@@ -52,7 +52,10 @@ function RoundCard({ result, index, feedback }) {
                 )}
             </div>
             <div className={`text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-br ${band?.color || 'from-slate-400 to-slate-500'}`}>
-                {score}
+                {score}<span className="text-sm">/10</span>
+                {isSpecial || result.isDailyChallenge ? (
+                    <div className="text-right text-[11px] font-semibold text-amber-200/80 tabular-nums">+{result.points ?? score} pts</div>
+                ) : null}
             </div>
         </div>
     );
@@ -249,13 +252,13 @@ export function SessionSummary() {
 
                 <div className="mb-6 flex items-center justify-between gap-3 rounded-[22px] border border-white/[0.08] bg-white/[0.04] px-4 py-3">
                     <div className="text-left">
-                        <div className="game-section-label normal-case tracking-normal text-[10px]">Total</div>
+                        <div className="game-section-label normal-case tracking-normal text-[10px]">Points</div>
                         <div className={`text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-br ${overallBand?.color || 'from-yellow-300 to-amber-600'} tabular-nums`}>
                             {sessionScore}
                         </div>
                     </div>
                     <div className="text-right text-sm text-white/55">
-                        <div>Best <span className="text-white font-semibold tabular-nums">{stats.best}</span></div>
+                        <div>Best <span className="text-white font-semibold tabular-nums">{stats.best}/10</span></div>
                         <div>Avg <span className="text-white font-semibold tabular-nums">{stats.avg.toFixed(1)}</span></div>
                     </div>
                 </div>

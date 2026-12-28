@@ -3,9 +3,11 @@ import { scoreViaServer } from './serverScoring';
 import { uploadDataUrl } from './mediaStorage';
 import { isClientGeminiEnabled } from '../lib/productionMode';
 import { isBackendEnabled } from '../lib/supabase';
-import { hostCommentary, hostRewrite } from '../lib/hostVoice';
+import { judgeLine } from '../lib/houseJudge';
 
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+const SCORING_MODEL = 'gemini-3.6-flash';
+const HOUSE_JUDGE_PAUSE_MS = 600;
 
 function isAiEnabled() {
     return !!API_KEY && isClientGeminiEnabled();
@@ -76,45 +78,27 @@ function hasScorableAsset(asset) {
     return getAssetLabel(asset, '').trim().length > 0;
 }
 
-function getFallbackReason(submission, asset1, asset2) {
-    if (!submission) return 'Missing submission - using mock scores';
-    if (!hasScorableAsset(asset1) || !hasScorableAsset(asset2)) {
-        return 'Missing prompt assets - using mock scores';
-    }
-    if (!isClientGeminiEnabled()) {
-        if (isBackendEnabled()) return 'Server scoring unavailable - using mock scores';
-        return 'AI scoring unavailable - using mock scores';
-    }
-    if (!isAiEnabled()) return 'AI scoring unavailable - using mock scores';
+/** Why a line cannot go to a live AI at all, or null when it can. */
+function getUnscorableReason(submission, asset1, asset2) {
+    if (!String(submission || '').trim()) return 'Missing submission';
+    if (!hasScorableAsset(asset1) || !hasScorableAsset(asset2)) return 'Missing prompt assets';
     return null;
 }
 
-function mockScore(submission, asset1, asset2) {
-    const leftLabel = getAssetLabel(asset1, 'the first concept');
-    const rightLabel = getAssetLabel(asset2, 'the second concept');
-    const safeSubmission = submission || 'your connection';
-    const breakdown = {
-        wit: Math.floor(Math.random() * 4) + 7,
-        logic: Math.floor(Math.random() * 4) + 6,
-        originality: Math.floor(Math.random() * 4) + 6,
-        clarity: Math.floor(Math.random() * 4) + 7,
-    };
-    const baseScore = Math.round(
-        (breakdown.wit + breakdown.logic + breakdown.originality + breakdown.clarity) / 4
-    );
-    const relevance = Math.random() > 0.5 ? 'Highly Logical' : 'Absurdly Creative';
+/**
+ * Score on this device. `isMock` stays the flag the rest of the app reads for
+ * "no live AI was involved"; the numbers come from reading the line.
+ */
+async function scoreWithHouseJudge(submission, asset1, asset2, reason) {
+    await new Promise((resolve) => setTimeout(resolve, HOUSE_JUDGE_PAUSE_MS));
     return {
-        baseScore,
-        breakdown,
-        score: baseScore,
-        relevance,
-        commentary: hostCommentary({
-            submission: safeSubmission,
-            leftLabel,
-            rightLabel,
-            score: baseScore,
-        }),
-        rewrite: hostRewrite(safeSubmission, leftLabel, rightLabel),
+        ...judgeLine(
+            submission,
+            getAssetLabel(asset1, 'the first concept'),
+            getAssetLabel(asset2, 'the second concept')
+        ),
+        isMock: true,
+        errorReason: reason,
     };
 }
 
@@ -127,31 +111,23 @@ function getMediaDescriptor(asset, mediaType = 'image') {
 }
 
 export async function scoreSubmission(submission, asset1, asset2, mediaType = 'image') {
-    const fallbackReason = getFallbackReason(submission, asset1, asset2);
+    const unscorable = getUnscorableReason(submission, asset1, asset2);
+    if (unscorable) return scoreWithHouseJudge(submission, asset1, asset2, unscorable);
 
-    if (!fallbackReason) {
+    if (isBackendEnabled()) {
         const serverScore = await scoreViaServer(submission, asset1, asset2);
-        if (serverScore && !serverScore.error) {
-            return {
-                ...serverScore,
-                isMock: false,
-                isServerScored: true,
-            };
+        if (serverScore && !serverScore.error && Number.isFinite(serverScore.score)) {
+            return { ...serverScore, isMock: false, isServerScored: true };
         }
     }
 
-    if (fallbackReason) {
-        await new Promise((r) => setTimeout(r, 1500));
-        return { ...mockScore(submission, asset1, asset2), isMock: true, errorReason: fallbackReason };
-    }
-
-    if (!isClientGeminiEnabled()) {
-        await new Promise((r) => setTimeout(r, 500));
-        return {
-            ...mockScore(submission, asset1, asset2),
-            isMock: true,
-            errorReason: 'Server scoring unavailable - using mock scores',
-        };
+    if (!isAiEnabled()) {
+        return scoreWithHouseJudge(
+            submission,
+            asset1,
+            asset2,
+            isBackendEnabled() ? 'Server scoring unavailable' : 'AI scoring not configured'
+        );
     }
 
     const leftMedia = getMediaDescriptor(asset1, mediaType);
@@ -170,7 +146,7 @@ export async function scoreSubmission(submission, asset1, asset2, mediaType = 'i
             .replace(/\{\{rightMedia\}\}/g, rightMedia);
 
         const response = await ai.models.generateContent({
-            model: 'gemini-2.0-flash',
+            model: SCORING_MODEL,
             contents: prompt,
         });
 
@@ -199,9 +175,8 @@ export async function scoreSubmission(submission, asset1, asset2, mediaType = 'i
             isMock: false,
         };
     } catch (err) {
-        console.warn('Gemini scoring failed, using mock:', err);
-        await new Promise((r) => setTimeout(r, 500));
-        return { ...mockScore(submission, asset1, asset2), isMock: true, errorReason: 'AI scoring unavailable - using mock scores' };
+        console.warn('Gemini scoring failed, using the House Judge:', err);
+        return scoreWithHouseJudge(submission, asset1, asset2, 'AI scoring unavailable');
     }
 }
 

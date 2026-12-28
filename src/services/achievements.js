@@ -212,7 +212,7 @@ export function checkAchievements(context = {}) {
     }
   }
 
-  if (score >= 9 && previousScore !== undefined && previousScore < 4) {
+  if (score >= 9 && Number.isFinite(previousScore) && previousScore < 4) {
     if (unlock(state, 'comeback_kid')) {
       newlyUnlocked.push('comeback_kid');
     }

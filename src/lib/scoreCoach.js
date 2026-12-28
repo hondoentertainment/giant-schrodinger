@@ -1,14 +1,18 @@
-import { hostCommentary, hostRewrite } from './hostVoice';
+import { hostCommentary } from './hostVoice';
 
-export function rewriteTheirLine(submission, axis, leftLabel, rightLabel) {
-    return hostRewrite(submission, leftLabel, rightLabel, axis);
-}
+const AXIS_LABELS = { wit: 'Wit', logic: 'Logic', originality: 'Originality', clarity: 'Clarity' };
+
+const AXIS_TIPS = {
+    wit: 'Add a turn: a “but”, an “until”, or a word with two meanings.',
+    logic: 'Make one word land on both prompts at once.',
+    originality: 'Swap the vaguest word for one you could photograph.',
+    clarity: 'Say it out loud once, then cut what you stumbled on.',
+};
 
 function lowestAxis(breakdown) {
     if (!breakdown) return null;
-    const axes = ['wit', 'logic', 'originality', 'clarity'];
     let lowest = null;
-    for (const axis of axes) {
+    for (const axis of Object.keys(AXIS_LABELS)) {
         const value = Number(breakdown[axis]);
         if (!Number.isFinite(value)) continue;
         if (!lowest || value < lowest.value) lowest = { axis, value };
@@ -17,25 +21,20 @@ function lowestAxis(breakdown) {
 }
 
 /**
- * One-line reason + rewrite hint for a scored connection.
+ * One-line reason, a tip, and (from a live AI only) a sharper version of the line.
  */
-export function getScoreCoach({ score, breakdown, isMock, submission, leftLabel, rightLabel, rewrite } = {}) {
-    const numeric = Number(score);
-    const axis = lowestAxis(breakdown);
-    const reason = hostCommentary({
-        submission,
-        leftLabel,
-        rightLabel,
-        score: numeric,
-    });
-
-    const hint = String(rewrite || '').trim()
-        || rewriteTheirLine(submission, axis?.axis, leftLabel, rightLabel);
+export function getScoreCoach({ score, breakdown, submission, leftLabel, rightLabel, rewrite, coaching } = {}) {
+    const lowest = lowestAxis(breakdown);
+    const sharper = String(rewrite || '').trim();
+    let reason;
+    if (!lowest) reason = hostCommentary({ submission, leftLabel, rightLabel, score: Number(score) });
+    else if (lowest.value >= 8) reason = 'No weak spot in that one.';
+    else reason = `${AXIS_LABELS[lowest.axis]} held it back: ${lowest.value}/10.`;
 
     return {
         reason,
-        hint,
-        practice: Boolean(isMock),
-        weakAxis: axis?.axis || null,
+        hint: sharper || coaching || AXIS_TIPS[lowest?.axis] || `Name what ${leftLabel || 'the left prompt'} and ${rightLabel || 'the right prompt'} have in common.`,
+        rewrite: sharper,
+        weakAxis: lowest?.axis || null,
     };
 }

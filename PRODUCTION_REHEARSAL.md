@@ -53,7 +53,7 @@ Run this once before the first public launch and again before any major release.
 1. Solo flow with Gemini enabled:
    - Complete a round and confirm live AI scoring and image generation.
 2. Solo flow without Gemini:
-   - Confirm mock scoring and curated image fallback messaging.
+   - Confirm House Judge scoring and curated image fallback messaging.
 3. Friend judging:
    - Generate a share link.
    - Open it in another browser.

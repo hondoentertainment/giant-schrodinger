@@ -1,28 +1,28 @@
 import { describe, it, expect } from 'vitest';
 import { getScoreCoach } from './scoreCoach';
 
+const breakdown = { wit: 8, logic: 3, originality: 7, clarity: 6 };
+
 describe('getScoreCoach', () => {
-    it('labels mock scores as practice', () => {
-        const coach = getScoreCoach({ score: 8, isMock: true, breakdown: { wit: 8, logic: 8, originality: 8, clarity: 8 } });
-        expect(coach.practice).toBe(true);
-        expect(coach.reason).toMatch(/room heard it|collide/i);
-    });
-
-    it('rewrites their actual line on the weak axis', () => {
-        const coach = getScoreCoach({
-            score: 5,
-            breakdown: { wit: 8, logic: 3, originality: 7, clarity: 6 },
-            submission: 'they both wait',
-            leftLabel: 'A lighthouse',
-            rightLabel: 'An inbox',
-        });
+    it('names the weakest axis', () => {
+        const coach = getScoreCoach({ score: 6, breakdown });
         expect(coach.weakAxis).toBe('logic');
-        expect(coach.hint).toMatch(/they both wait/i);
-        expect(coach.hint).toMatch(/lighthouse/i);
+        expect(coach.reason).toBe('Logic held it back: 3/10.');
+        expect(coach.hint).toMatch(/both prompts/i);
     });
 
-    it('calls out generic low scores', () => {
-        const coach = getScoreCoach({ score: 2 });
-        expect(coach.reason).toMatch(/too safe/i);
+    it('only offers a rewrite when a live judge wrote one', () => {
+        expect(getScoreCoach({ breakdown, coaching: 'Start with waiting.' })).toMatchObject({
+            hint: 'Start with waiting.',
+            rewrite: '',
+        });
+        expect(getScoreCoach({ breakdown, coaching: 'x', rewrite: 'They both wait up.' })).toMatchObject({
+            hint: 'They both wait up.',
+            rewrite: 'They both wait up.',
+        });
+    });
+
+    it('still calls out a low score with no breakdown', () => {
+        expect(getScoreCoach({ score: 2 }).reason).toMatch(/too safe/i);
     });
 });

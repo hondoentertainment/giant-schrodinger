@@ -14,7 +14,7 @@ npm install
 
 Copy `.env.example` to `.env` and fill in any values you want.
 
-- **No keys:** full solo loop with mock scoring and curated fusion art
+- **No keys:** full solo loop with House Judge scoring and curated fusion art
 - **Gemini:** live AI scores and generated fusion images
 - **Supabase:** realtime multiplayer, durable friend judging, room voting
 
@@ -42,7 +42,7 @@ The lobby uses **progressive disclosure** — new users see a simplified UI; mor
 | **Multiplayer** | Requires Supabase |
 | **Ranked / Shop / Tournaments / Async** | Local-preview only (device progress) |
 
-AI scoring uses Google Gemini (wit, logic, originality, clarity). Without a key, mock scoring still works.
+AI scoring uses Google Gemini (wit, logic, originality, clarity). Without a key, House Judge scoring still works.
 
 ---
 

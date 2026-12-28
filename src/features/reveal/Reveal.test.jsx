@@ -286,19 +286,26 @@ describe('Reveal', () => {
         expect(await screen.findByText(/Great connection between Cat and Dog!/, {}, { timeout: 3000 })).toBeInTheDocument();
     });
 
-    it('offers a quick self-score when AI scoring is offline', async () => {
+    it('shows the House Judge verdict when live AI is offline, with no self-score form', async () => {
         const { scoreSubmission } = await import('../../services/gemini');
         scoreSubmission.mockResolvedValueOnce({
-            score: 8,
+            score: 4,
             isMock: true,
-            errorReason: 'Gemini missing',
-            commentary: 'Mock',
+            errorReason: 'AI scoring not configured',
+            commentary: 'You introduced them and walked away.',
+            coaching: 'Give the dog a job in the line.',
+            breakdown: { wit: 2, logic: 4, originality: 2, clarity: 9 },
         });
 
         render(<Reveal submission={mockSubmission} assets={mockAssets} />);
 
-        expect(await screen.findByText(/Scoring offline — quick self-score/i, {}, { timeout: 3000 })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Submit Score/i })).toBeInTheDocument();
+        const verdict = await screen.findByTestId('judge-verdict', {}, { timeout: 3000 });
+        expect(verdict).toHaveTextContent('You introduced them and walked away.');
+        expect(verdict).toHaveTextContent('House Judge');
+        expect(screen.getByTestId('score-coach')).toHaveTextContent('Give the dog a job in the line.');
+        expect(screen.getByRole('button', { name: /one second chance/i })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Submit Score/i })).not.toBeInTheDocument();
+        expect(mockCompleteRound).toHaveBeenCalledWith(expect.objectContaining({ score: 4 }));
     });
 
     it('keeps the sticky share prompt dismissible without blocking Next round', async () => {

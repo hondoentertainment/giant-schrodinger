@@ -11,6 +11,7 @@ import { normalizeMediaType, getCollisionMediaMode, getEffectiveRoundMediaType }
 import { getDailyChallenge } from '../../services/dailyChallenge';
 import { getScoreBand } from '../../lib/scoreBands';
 import { getScoreCoach } from '../../lib/scoreCoach';
+import { describeBonuses, getRoundPoints } from '../../lib/roundPoints';
 import { consumeJudgeChain, setForcedLine, setForcedPair } from '../../lib/forcedPair';
 import { MilestoneCelebration } from '../../components/MilestoneCelebration';
 import { AchievementProgress } from '../../components/AchievementProgress';
@@ -24,7 +25,7 @@ import { checkAchievements } from '../../services/achievements';
 import { scrollMainToTop } from '../../lib/scroll';
 
 export function Reveal({ submission, assets }) {
-    const { user, completeRound, roundNumber, totalRounds, currentModifier, nextRound, replayCurrentRound, isDailyChallenge, sessionResults, setGameState } = useGame();
+    const { user, completeRound, roundNumber, totalRounds, currentModifier, nextRound, replayCurrentRound, isDailyChallenge, sessionResults, setGameState, secondChanceUsed } = useGame();
     const { toast } = useToast();
     const [result, setResult] = useState(null);
     const [fusionImage, setFusionImage] = useState(null);
@@ -38,8 +39,6 @@ export function Reveal({ submission, assets }) {
     const [newlyUnlocked, setNewlyUnlocked] = useState([]);
     const [processError, setProcessError] = useState(null);
     const [retryTrigger, setRetryTrigger] = useState(0);
-    const [secondChanceUsed, setSecondChanceUsed] = useState(false);
-    const [scoringOffline, setScoringOffline] = useState(false);
     const [stickyShareDismissed, setStickyShareDismissed] = useState(false);
     const savedRef = useRef(false);
     const friendSharedRef = useRef(false);
@@ -59,6 +58,18 @@ export function Reveal({ submission, assets }) {
     useEffect(() => {
         if (result || fusionImage) scrollMainToTop();
     }, [result, fusionImage]);
+
+    const previousScore = (sessionResults || [])
+        .filter((entry) => entry.roundNumber < roundNumber)
+        .reduce((latest, entry) => (Number.isFinite(entry.score) ? entry.score : latest), undefined);
+
+    const announceAchievements = (achievements) => {
+        if (!achievements.length) return;
+        const names = achievements.map((achievement) => achievement.name).join(', ');
+        toast.success(achievements.length === 1
+            ? `Achievement unlocked: ${names}`
+            : `${achievements.length} achievements unlocked: ${names}`);
+    };
 
     const savedMediaType = getCollisionMediaMode({
         mediaType: getEffectiveRoundMediaType({
@@ -94,7 +105,7 @@ export function Reveal({ submission, assets }) {
             try {
                 if (scoringMode === 'ai') {
                     // 1. Score
-                    setStatus("Gemini is judging your wit...");
+                    setStatus("Reading your line...");
                     const scoreResult = await scoreSubmission(submission, assets.left, assets.right, mediaType);
                     if (!mounted) return;
                     if (scoreResult.isMock) {
@@ -103,20 +114,6 @@ export function Reveal({ submission, assets }) {
                             mediaType,
                             themeId: theme?.id || null,
                         });
-                        setScoringOffline(true);
-                        setStatus("Dreaming up the fusion...");
-                        const image = await generateFusionImage(theme, submission, assets.left, assets.right);
-                        if (!mounted) return;
-                        if (image.isFallback && image.errorReason) {
-                            reportAppEvent('fusion_image_fallback', {
-                                reason: image.errorReason,
-                                themeId: theme?.id || null,
-                            });
-                            toast.info(image.errorReason);
-                        }
-                        setFusionImage(image);
-                        setStatus("Scoring offline");
-                        return;
                     }
                     const finalScore = Math.min(10, Math.max(1, Math.round(scoreResult.score * scoreMultiplier)));
                     const resultPayload = {
@@ -150,6 +147,7 @@ export function Reveal({ submission, assets }) {
                             score: finalScore,
                             baseScore: scoreResult.score,
                             breakdown: scoreResult.breakdown,
+                            isMock: Boolean(scoreResult.isMock),
                             commentary: scoreResult.commentary,
                             assets: savedAssetPair,
                             judgeMode: scoringMode,
@@ -171,13 +169,11 @@ export function Reveal({ submission, assets }) {
                             score: finalScore,
                             isSpeedRound: mod?.id === 'speed',
                             isDoubleOrNothing: mod?.id === 'doubleOrNothing',
-                            previousScore: null,
+                            previousScore,
                             stats: updatedStats,
                             sessionRoundCount: roundNumber,
                         }) || [];
-                        achievements.forEach((achievement) => {
-                            toast.success(`Achievement unlocked: ${achievement.name}`);
-                        });
+                        announceAchievements(achievements);
                         savedRef.current = true;
                         createJudgeShareLinks({
                             assets: { left: assets.left, right: assets.right },
@@ -411,13 +407,11 @@ export function Reveal({ submission, assets }) {
                 score: finalScore,
                 isSpeedRound: mod?.id === 'speed',
                 isDoubleOrNothing: mod?.id === 'doubleOrNothing',
-                previousScore: null,
+                previousScore,
                 stats: updatedStats,
                 sessionRoundCount: roundNumber,
             }) || [];
-            achievements.forEach((achievement) => {
-                toast.success(`Achievement unlocked: ${achievement.name}`);
-            });
+            announceAchievements(achievements);
             savedRef.current = true;
             createJudgeShareLinks({
                 assets: { left: assets.left, right: assets.right },
@@ -478,17 +472,15 @@ export function Reveal({ submission, assets }) {
         );
     }
 
-    if ((scoringMode === 'human' || scoringOffline) && !result) {
+    if (scoringMode === 'human' && !result) {
         return (
             <div className="w-full max-w-4xl flex flex-col items-center animate-spring-in">
                 <div className="wordle-card p-6 sm:p-8 text-center max-w-2xl w-full">
                         <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-white/55 mb-6 border border-white/10 bg-white/[0.06]">
-                            {scoringOffline ? 'Scoring offline' : 'Human judge'}
+                            Human judge
                         </div>
                         <p className="text-white/60 text-sm mb-6">
-                            {scoringOffline
-                                ? 'Scoring offline — quick self-score'
-                                : 'Score it yourself now, or copy a link and let a friend be the judge.'}
+                            Score it yourself now, or copy a link and let a friend be the judge.
                         </p>
                         <FusionFrame
                             image={fusionImage}
@@ -572,7 +564,10 @@ export function Reveal({ submission, assets }) {
         leftLabel: assets?.left?.label,
         rightLabel: assets?.right?.label,
         rewrite: result.rewrite,
+        coaching: result.coaching,
     });
+    const roundPoints = getRoundPoints(displayScore, mod, isDailyChallenge);
+    const bonusLabel = describeBonuses(mod, isDailyChallenge);
     const statsSnapshot = getStats();
     const nextMilestone = getMilestones()
         .filter((milestone) => !statsSnapshot.milestonesUnlocked.includes(milestone.id))
@@ -638,6 +633,12 @@ export function Reveal({ submission, assets }) {
                                 ))}
                             </div>
                         )}
+                        {bonusLabel && (
+                            <p className="mt-3 text-sm text-amber-100/90" data-testid="round-points">
+                                <span className="font-semibold tabular-nums">+{roundPoints} points</span>
+                                <span className="text-white/55"> · {bonusLabel}</span>
+                            </p>
+                        )}
                         <p className="sr-only">
                             {result.breakdown
                                 ? `Wit: ${result.breakdown.wit}  ·  Logic: ${result.breakdown.logic}  ·  Originality: ${result.breakdown.originality}  ·  Clarity: ${result.breakdown.clarity}`
@@ -646,11 +647,19 @@ export function Reveal({ submission, assets }) {
                     </div>
                     <div className="glass-panel mt-4 mb-1 px-5 py-[18px] text-center">
                         <p className="text-[17px] font-semibold leading-snug text-white">
-                            &ldquo;{submission}&rdquo;
+                            {submission ? <>&ldquo;{submission}&rdquo;</> : 'No line this round'}
                         </p>
                         <p className="mt-2 text-[13px] text-white/55">
                             {savedAssetPair.left.label} ∩ {savedAssetPair.right.label}
                         </p>
+                        {scoringMode === 'ai' && result.commentary && (
+                            <p className="mt-3 border-t border-white/10 pt-3 text-[15px] leading-snug text-white/80" data-testid="judge-verdict">
+                                {result.commentary}
+                                <span className="mt-1 block text-xs text-white/45">
+                                    {result.isMock ? 'House Judge' : 'Gemini AI Host'}
+                                </span>
+                            </p>
+                        )}
                     </div>
                     {showFriendJudgePrompt && (
                         <p className="mb-4 text-sm text-amber-100/90">
@@ -706,7 +715,7 @@ export function Reveal({ submission, assets }) {
                         className="mb-8 shadow-game-card"
                     />
 
-                    {result.relevance && (
+                    {result.relevance && displayScore >= 5 && (
                         <div className="wordle-tile wordle-tile-filled min-h-[56px] p-3 mb-6">
                             <div className="text-lg font-bold text-white/90">
                                 {result.relevance}
@@ -719,33 +728,27 @@ export function Reveal({ submission, assets }) {
                         </div>
                     )}
 
-                    <blockquote className="text-xl italic text-white/80 font-serif mb-4 border-l-4 border-game-accent pl-4 py-2 bg-white/[0.04] rounded-r-2xl">
+                    {scoringMode === 'human' && <blockquote className="text-xl italic text-white/80 font-serif mb-4 border-l-4 border-game-accent pl-4 py-2 bg-white/[0.04] rounded-r-2xl">
                         &ldquo;{result.commentary}&rdquo;
                         <footer className="text-xs text-white/40 not-italic mt-2">
-                            — {scoringMode === 'human' ? 'Human Judge' : result.isMock ? 'Practice score' : 'Gemini AI Host'}
+                            — Human Judge
                         </footer>
-                    </blockquote>
+                    </blockquote>}
                     {scoreCoach && (
                         <div className="mb-8 rounded-[22px] border border-white/10 bg-white/[0.04] p-4 text-left" data-testid="score-coach">
-                            {scoreCoach.practice && (
-                                <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-200/80 mb-1">
-                                    Practice score
-                                </div>
-                            )}
                             <p className="text-white font-semibold">{scoreCoach.reason}</p>
                             <p className="text-white/55 text-sm mt-1">Try this: {scoreCoach.hint}</p>
-                            {!secondChanceUsed && scoreCoach.hint && (
+                            {!secondChanceUsed && (
                                 <button
                                     type="button"
                                     className="wordle-button w-full mt-4 min-h-[44px] text-sm"
                                     onClick={() => {
                                         setForcedPair(assets);
-                                        setForcedLine(scoreCoach.hint);
-                                        setSecondChanceUsed(true);
+                                        setForcedLine(scoreCoach.rewrite || submission);
                                         replayCurrentRound?.();
                                     }}
                                 >
-                                    Say it like that — your turn
+                                    {scoreCoach.rewrite ? 'Say it like that — your turn' : 'Rewrite it — one second chance'}
                                 </button>
                             )}
                         </div>

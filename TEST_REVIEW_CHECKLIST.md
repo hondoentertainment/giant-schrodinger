@@ -282,7 +282,7 @@ npm run verify:release    # lint + unit + e2e + build
 
 #### Offline Queue (PWA)
 - [ ] App loads offline from service worker cache
-- [ ] Solo rounds playable offline with mock scoring
+- [ ] Solo rounds playable offline with House Judge scoring
 - [ ] Offline submissions queue and sync when online
 - [ ] Offline status banner appears
 

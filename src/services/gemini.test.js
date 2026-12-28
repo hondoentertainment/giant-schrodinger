@@ -1,5 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { scoreSubmission } from './gemini';
+import { scoreViaServer } from './serverScoring';
+import { isBackendEnabled } from '../lib/supabase';
+
+vi.mock('./serverScoring', () => ({ scoreViaServer: vi.fn(async () => null) }));
+vi.mock('../lib/supabase', () => ({ supabase: null, isBackendEnabled: vi.fn(() => false) }));
 
 describe('gemini service', () => {
     const asset1 = { label: 'Cat', url: 'http://x' };
@@ -66,6 +71,34 @@ describe('gemini service', () => {
             const result = await scoreSubmission('He said "hello" & <tag>', asset1, asset2);
             expect(result).toBeDefined();
             expect(result.commentary).toBeDefined();
+        });
+    });
+
+    describe('live scoring', () => {
+        beforeEach(() => isBackendEnabled.mockReturnValue(true));
+        afterEach(() => {
+            isBackendEnabled.mockReturnValue(false);
+            scoreViaServer.mockReset().mockResolvedValue(null);
+        });
+
+        it('asks the server first when the backend is configured', async () => {
+            scoreViaServer.mockResolvedValue({ score: 9, breakdown: {}, commentary: 'Toast.' });
+            const result = await scoreSubmission('nine lives, one leash', asset1, asset2);
+            expect(scoreViaServer).toHaveBeenCalledWith('nine lives, one leash', asset1, asset2);
+            expect(result).toMatchObject({ score: 9, isMock: false, isServerScored: true });
+        });
+
+        it.each([[null], [{ error: 'Rate limit exceeded' }]])('falls back to the House Judge on %j', async (response) => {
+            scoreViaServer.mockResolvedValue(response);
+            const first = await scoreSubmission('nine lives, one leash', asset1, asset2);
+            const second = await scoreSubmission('nine lives, one leash', asset1, asset2);
+            expect(first.isMock).toBe(true);
+            expect(second.score).toBe(first.score);
+        });
+
+        it('does not spend a server call on an empty line', async () => {
+            await scoreSubmission('   ', asset1, asset2);
+            expect(scoreViaServer).not.toHaveBeenCalled();
         });
     });
 });

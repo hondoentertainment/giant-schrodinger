@@ -5,7 +5,7 @@ import { THEMES, getThemeById, MEDIA_TYPES } from '../../data/themes';
 import { selectRoundAssets, loadSelectedAssets } from '../../services/assetSelection';
 import { getDailyChallenge } from '../../services/dailyChallenge';
 import { consumeForcedLine, consumeForcedPair, isForcedAssetPair } from '../../lib/forcedPair';
-import { getCuratedPairForSeed } from '../../data/curatedPairs';
+import { getCuratedPairForSeed, getDailyRoundPair } from '../../data/curatedPairs';
 import { getEffectiveRoundMediaType, normalizeMediaType } from '../../lib/mediaType';
 import { getStats, isThemeUnlocked } from '../../services/stats';
 import { haptic } from '../../lib/haptics';
@@ -94,7 +94,7 @@ export function Round({ onSubmit }) {
             }
 
             const curatedPair = (forcedPair && !isForcedAssetPair(forcedPair) ? forcedPair : null)
-                || daily?.pair
+                || (daily ? getDailyRoundPair(daily, roundNumber) : null)
                 || (roundNumber === 1
                     ? getCuratedPairForSeed(daily?.seed ?? firstPairSeedRef.current)
                     : null);

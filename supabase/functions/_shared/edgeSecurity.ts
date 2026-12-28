@@ -54,10 +54,13 @@ export function getRateLimitKey(request: Request): string {
   const authHeader = request.headers.get("authorization") || "";
   const forwarded = request.headers.get("x-forwarded-for") || "";
   const ip = forwarded.split(",")[0]?.trim() || "anonymous";
+  // Every guest sends the same anon key, so keying on the header first would put
+  // all players in one bucket.
+  if (ip !== "anonymous") return ip.slice(0, 64);
   if (authHeader.startsWith("Bearer ") && authHeader.length > 20) {
-    return authHeader.slice(0, 96);
+    return authHeader.slice(-96);
   }
-  return ip.slice(0, 64) || "anonymous";
+  return "anonymous";
 }
 
 const rateLimitMap = new Map<string, number[]>();
