@@ -4,7 +4,7 @@ import { getAssetMediaLabel } from '../../services/assetSelection';
 import { isGiphyUrl } from '../../services/memeResolve';
 import { getYoutubeEmbedUrl, getYoutubeVideoIdFromAsset } from '../../lib/youtube';
 import { buildResponsiveSrcSet, getGiphyPreviewUrl, buildBlurPlaceholderUrl } from '../../lib/mediaLoad';
-import { conceptObjectPosition, isBrittleImageUrl, reliableImageUrl } from '../../lib/conceptArt';
+import { buildLocalConceptImage, conceptObjectPosition, isBrittleImageUrl, reliableImageUrl } from '../../lib/conceptArt';
 import { MediaLoadingShell } from '../../components/MediaLoadingShell';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Play, Pause, Volume2, VolumeX } from 'lucide-react';
@@ -246,9 +246,12 @@ function VennYoutube({ asset, videoId }) {
 }
 
 // ── Native file video circle ──
+const VIDEO_LOAD_TIMEOUT_MS = 5000;
+
 function VennNativeVideo({ asset }) {
     const videoRef = useRef(null);
     const [loaded, setLoaded] = useState(false);
+    const [failed, setFailed] = useState(false);
     const [playing, setPlaying] = useState(true);
     const [muted, setMuted] = useState(true);
 
@@ -283,8 +286,22 @@ function VennNativeVideo({ asset }) {
         const v = videoRef.current;
         if (v && asset.fallbackUrl && v.src !== asset.fallbackUrl) {
             v.src = asset.fallbackUrl;
+            return;
         }
+        setFailed(true);
     };
+
+    // A blocked or very slow clip never fires an error, so stop waiting for it.
+    useEffect(() => {
+        if (loaded || failed) return undefined;
+        const timer = setTimeout(() => setFailed(true), VIDEO_LOAD_TIMEOUT_MS);
+        return () => clearTimeout(timer);
+    }, [loaded, failed]);
+
+    if (failed && !loaded) {
+        const label = asset.label || 'Video prompt';
+        return <img src={buildLocalConceptImage(label)} alt={label} className="w-full h-full object-cover" data-testid="video-still" />;
+    }
 
     return (
         <>

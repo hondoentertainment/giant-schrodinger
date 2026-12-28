@@ -5,6 +5,7 @@ import { reportAppEvent } from '../lib/telemetry';
 import { getAssetKey } from '../services/assetSelection';
 import { normalizeMediaType } from '../lib/mediaType';
 import { markProgressDirty } from '../lib/progressEvents';
+import { getRoundPoints } from '../lib/roundPoints';
 
 const GameContext = createContext();
 
@@ -87,6 +88,7 @@ export function GameProvider({ children }) {
     const [sessionArc, setSessionArc] = useState([]);
     const [isDailyChallenge, setIsDailyChallenge] = useState(false);
     const [usedAssetIds, setUsedAssetIds] = useState([]);
+    const [secondChanceUsed, setSecondChanceUsed] = useState(false);
 
     const currentModifier = useMemo(() => {
         if (!sessionArc.length || roundNumber < 1) return ROUND_MODIFIERS.normal;
@@ -140,6 +142,7 @@ export function GameProvider({ children }) {
         setSessionArc(arc);
         setIsDailyChallenge(daily);
         setUsedAssetIds([]);
+        setSecondChanceUsed(false);
         setGameState('LOBBY');
     };
 
@@ -156,26 +159,20 @@ export function GameProvider({ children }) {
 
     const completeRound = (result) => {
         const mod = sessionArc[roundNumber - 1] || ROUND_MODIFIERS.normal;
-        let finalScore = result?.score || 0;
-
-        if (mod.id === 'doubleOrNothing') {
-            finalScore = finalScore >= (mod.scoreThreshold || 7) ? finalScore * 2 : 0;
-        }
-
-        // Daily challenge bonus: 1.5x multiplier
-        if (isDailyChallenge) {
-            finalScore = Math.round(finalScore * 1.5);
-        }
+        // `score` stays on the judge's 1-10 scale; bonuses only change `points`.
+        const finalScore = result?.score || 0;
+        const points = getRoundPoints(finalScore, mod, isDailyChallenge);
 
         const enrichedResult = {
             ...result,
             score: finalScore,
+            points,
             modifier: mod,
             roundNumber,
             isDailyChallenge,
         };
         setSessionResults((prev) => [...prev, enrichedResult]);
-        setSessionScore((prev) => prev + finalScore);
+        setSessionScore((prev) => prev + points);
         setRoundComplete(true);
 
         const mode = isDailyChallenge ? 'daily' : 'solo';
@@ -196,6 +193,7 @@ export function GameProvider({ children }) {
     };
 
     const advanceRound = () => {
+        setSecondChanceUsed(false);
         setRoundNumber((prev) => Math.min(prev + 1, totalRounds));
         setRoundComplete(false);
     };
@@ -204,8 +202,9 @@ export function GameProvider({ children }) {
         const last = sessionResults[sessionResults.length - 1];
         if (last?.roundNumber === roundNumber) {
             setSessionResults((prev) => prev.slice(0, -1));
-            setSessionScore((prev) => Math.max(0, prev - (Number(last.score) || 0)));
+            setSessionScore((prev) => Math.max(0, prev - (Number(last.points) || 0)));
         }
+        setSecondChanceUsed(true);
         setRoundComplete(false);
         setGameState('ROUND');
     };
@@ -214,7 +213,8 @@ export function GameProvider({ children }) {
         if (roundNumber >= totalRounds) {
             const finalTotal = sessionScore;
             if (isDailyChallenge) {
-                const averageScore = totalRounds > 0 ? Math.round(finalTotal / totalRounds) : 0;
+                const judged = sessionResults.reduce((sum, entry) => sum + (Number(entry.score) || 0), 0);
+                const averageScore = totalRounds > 0 ? Math.round(judged / totalRounds) : 0;
                 markDailyChallengeComplete(averageScore);
                 trackDailyChallenge(true);
             }
@@ -251,6 +251,7 @@ export function GameProvider({ children }) {
         setSessionArc([]);
         setIsDailyChallenge(false);
         setUsedAssetIds([]);
+        setSecondChanceUsed(false);
         setGameState('LOBBY');
     };
 
@@ -278,6 +279,7 @@ export function GameProvider({ children }) {
                 advanceRound,
                 nextRound,
                 replayCurrentRound,
+                secondChanceUsed,
                 endSession,
                 trackUsedAssets,
                 getUsedAssetIds,

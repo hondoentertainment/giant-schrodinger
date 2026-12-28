@@ -20,17 +20,21 @@ export function buildDailyRitualShareText({
     return lines.join('\n');
 }
 
-function findLatestDailyCollision(collisions, today) {
+function findLatestDailyCollision(collisions, today, pair) {
+    const isToday = (collision) => collision.isDailyChallenge && String(collision.timestamp || '').startsWith(today);
+    // A daily run has three pairs; the shared card is about the one everybody gets.
     return collisions.find((collision) => (
-        collision.isDailyChallenge && String(collision.timestamp || '').startsWith(today)
-    )) || collisions.find((collision) => collision.isDailyChallenge);
+        isToday(collision)
+        && collision.assets?.left?.label === pair?.left
+        && collision.assets?.right?.label === pair?.right
+    )) || collisions.find(isToday) || collisions.find((collision) => collision.isDailyChallenge);
 }
 
 export function getDailyRitualShareCard({ collisions = getCollisions(), origin } = {}) {
     const daily = getDailyChallenge();
     const summary = getDailyChallengeSummary();
     const today = daily.date;
-    const latest = findLatestDailyCollision(collisions, today);
+    const latest = findLatestDailyCollision(collisions, today, daily.pair);
     const left = latest?.assets?.left?.label || daily.pair?.left;
     const right = latest?.assets?.right?.label || daily.pair?.right;
     const score = Number.isFinite(summary.latestScore) ? summary.latestScore : latest?.score;

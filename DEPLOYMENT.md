@@ -93,7 +93,7 @@ Override the target with `PRODUCTION_URL` when needed.
 
 ### Failure-state checks
 
-- No Gemini key: mock scoring and curated image fallback still work
+- No Gemini key: House Judge scoring and curated image fallback still work
 - No Supabase keys: solo play still works and multiplayer is clearly marked unavailable
 - Broken/expired judging link shows a recoverable error state
 
@@ -133,7 +133,7 @@ supabase functions deploy resolve-meme
 supabase functions deploy score-submission
 ```
 
-Without these keys, the app falls back to curated Unsplash/Picsum assets and mock scoring.
+Without these keys, the app falls back to curated Unsplash/Picsum assets and House Judge scoring.
 
 ## Observability
 

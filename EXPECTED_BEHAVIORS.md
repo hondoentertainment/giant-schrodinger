@@ -8,7 +8,7 @@
 Behavior depends on whether `.env` has live keys. Solo play never requires keys.
 
 ### What Works WITHOUT API Keys
-- Solo game mode (mock scoring)
+- Solo game mode (House Judge scoring)
 - Basic gameplay flow, Venn diagram, responsive UI
 - Mock scoring with realistic structured scores
 - Personal gallery/history (local)
@@ -31,7 +31,7 @@ Behavior depends on whether `.env` has live keys. Solo play never requires keys.
 - Content reports / moderation dashboard data
 
 #### With Gemini (`VITE_GEMINI_API_KEY` and/or edge `GEMINI_API_KEY`):
-- AI-powered scoring (instead of mock scores)
+- AI-powered scoring (instead of House Judge scores)
 - Detailed feedback on submissions
 - AI-generated fusion images
 - More sophisticated evaluation
@@ -435,11 +435,11 @@ Behavior depends on whether `.env` has live keys. Solo play never requires keys.
 1. When `VITE_SUPABASE_URL` is configured, scoring requests go through the `score-submission` Edge Function
 2. The Gemini API key is stored server-side (never exposed to the client)
 3. The Edge Function validates the submission, calls Gemini, and returns the score
-4. If the Edge Function is unavailable, the client falls back to client-side Gemini scoring (if `VITE_GEMINI_API_KEY` is set) or mock scoring
+4. If the Edge Function is unavailable, the client falls back to client-side Gemini scoring (if `VITE_GEMINI_API_KEY` is set) or House Judge scoring
 
 #### Without Supabase:
 - Scoring is done client-side via the Gemini API directly
-- If no Gemini key either, mock scoring is used
+- If no Gemini key either, House Judge scoring is used
 
 ---
 
@@ -461,7 +461,7 @@ Behavior depends on whether `.env` has live keys. Solo play never requires keys.
 
 #### Expected Behavior:
 1. When the device is offline, the app still loads from the service worker cache
-2. Solo rounds can be played offline with mock scoring
+2. Solo rounds can be played offline with House Judge scoring
 3. Submissions made offline are queued in localStorage
 4. When connectivity returns, queued submissions are sent to the server
 5. A banner indicates offline status: "You are offline -- scores will sync when connected"
@@ -542,7 +542,7 @@ Behavior depends on whether `.env` has live keys. Solo play never requires keys.
 ### Issue: AI Scoring Doesn't Work
 **Symptoms**: Instant results instead of AI feedback
 **Expected**: This is normal without Gemini API key
-**Solution**: Test with mock scoring, which should still work
+**Solution**: Test with House Judge scoring, which should still work
 
 ---
 

@@ -155,7 +155,7 @@ export function getDailyChallengeSummary() {
         };
     }
 
-    const scores = history.map((entry) => Number(entry.score) || 0);
+    const scores = history.map((entry) => Math.min(10, Number(entry.score) || 0));
     const bestScore = Math.max(...scores);
     const latestScore = scores[0];
     const averageScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
@@ -215,7 +215,7 @@ export function getWeeklyDailyLeaderboard() {
     if (history.length === 0) {
         return { completions: 0, bestScore: null, averageScore: null, weekStart };
     }
-    const scores = history.map((entry) => Number(entry.score) || 0);
+    const scores = history.map((entry) => Math.min(10, Number(entry.score) || 0));
     return {
         completions: history.length,
         bestScore: Math.max(...scores),

@@ -1,13 +1,13 @@
 # Judge Model — Canonical Product Decisions
 
-**Last updated:** July 14, 2026  
+**Last updated:** December 28, 2026  
 **Resolves PRD open questions** for scoring modes across solo, friend, and multiplayer.
 
 ## Modes
 
 | Mode | ID | When used | Who scores |
 |------|-----|-----------|------------|
-| AI Judge | `ai` | Solo profile option | Gemini (edge preferred in prod) with mock fallback |
+| AI Judge | `ai` | Solo profile option | Gemini (edge preferred in prod) with House Judge fallback |
 | Manual Judge | `human` | Solo profile option | Player self-scores on reveal |
 | Friend Judge | `friend` | Share link after any solo round | Async friend via link |
 | Room Vote | `room_vote` | Multiplayer when scoring mode is `human` | All players vote; host finalizes |
@@ -18,9 +18,14 @@
 
 2. **Multiplayer defaults to human (room vote) scoring.** Competitive room voting is the authoritative multiplayer path. AI scoring in rooms is optional for host-configured casual sessions.
 
-3. **AI Judge is optional for solo, not the default for multiplayer.** Solo players choose AI or manual in profile settings. Multiplayer rooms use room vote when `scoring_mode` is `human`.
+3. **Solo rounds are judged by default; multiplayer is not.** New profiles start on AI scoring and can switch to manual. A room uses room vote unless its host picked AI scoring on purpose (`scoringModeDefaulted` on the profile tracks that).
 
 4. **Gallery artifacts always record judge source** via `judgeMode`: `ai`, `human`, `friend`, or `room_vote`.
+
+5. **The House Judge is the fallback, never a random number.** `src/lib/houseJudge.js` scores on the device when no live AI answers. The same line on the same pair always gets the same score. Its limits: it matches words against a hand-written list, reads English best, and says so when it cannot trace a line to either prompt.
+
+6. **The score and the points are different numbers.** The judge's score is always 1-10. Round and daily bonuses (`src/lib/roundPoints.js`) only change session points.
+
 
 ## Persistence
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CURATED_PAIRS, getCuratedPairForSeed, getCuratedPairById, getDailyEditorialPair, getWeeklyEpisode, getWeeklyPairDrop } from './curatedPairs';
+import { CURATED_PAIRS, getCuratedPairForSeed, getCuratedPairById, getDailyEditorialPair, getDailyRoundPair, getWeeklyEpisode, getWeeklyPairDrop } from './curatedPairs';
 
 describe('curatedPairs', () => {
     it('has unique ids and two labels each', () => {
@@ -27,5 +27,15 @@ describe('curatedPairs', () => {
         expect(getDailyEditorialPair(date)).toEqual(drop[date.getDay()]);
         expect(getDailyEditorialPair(date)).toEqual(getDailyEditorialPair(new Date('2026-08-30T18:00:00')));
         expect(getWeeklyEpisode(date).title).toMatch(/^Week of /);
+    });
+
+    it('gives a daily run three different pairs, the same ones for everybody', () => {
+        for (let seed = 20261100; seed < 20261131; seed += 1) {
+            const pair = getDailyEditorialPair(new Date(2026, 11, seed % 100 || 1));
+            const run = [1, 2, 3].map((round) => getDailyRoundPair({ pair, seed }, round));
+            expect(run[0]).toBe(pair);
+            expect(new Set(run.map((entry) => entry.id)).size).toBe(3);
+            expect(getDailyRoundPair({ pair, seed }, 2)).toBe(run[1]);
+        }
     });
 });

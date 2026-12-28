@@ -28,5 +28,6 @@ export function getJudgeModeLabel(mode, scoringMode) {
 
 export function getJudgeModeFromCollision(collision) {
     if (!collision) return LABELS[JUDGE_MODES.HUMAN];
+    if (collision.isMock && normalizeJudgeMode(collision.judgeMode, collision.scoringMode) === JUDGE_MODES.AI) return 'House Judge';
     return getJudgeModeLabel(collision.judgeMode, collision.scoringMode);
 }

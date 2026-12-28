@@ -268,6 +268,16 @@ export function getWeeklyPairDrop(date = new Date()) {
     return getWeeklyEpisode(date).pairs;
 }
 
+/**
+ * Round 1 of a daily run is today's pair. Later rounds get their own pairs,
+ * picked from the day's seed so every player still sees the same run.
+ */
+export function getDailyRoundPair({ pair, seed = 0 } = {}, roundNumber = 1) {
+    if (roundNumber <= 1) return pair || null;
+    const picked = getCuratedPairForSeed(seed + roundNumber * 67);
+    return picked.id === pair?.id ? getCuratedPairForSeed(seed + roundNumber * 67 + 1) : picked;
+}
+
 export function getDailyEditorialPair(date = new Date()) {
     const drop = getWeeklyPairDrop(date);
     return drop[date.getDay()] || getCuratedPairForSeed(

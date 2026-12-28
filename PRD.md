@@ -62,7 +62,7 @@ Repo name / GitHub Pages base path: `giant-schrodinger`. Product name in UI and 
 
 | Without keys | With Gemini | With Supabase |
 |---|---|---|
-| Full solo loop, mock scoring, curated fusion art, local gallery, guest Labs | Live AI scores + generated fusion images | Realtime rooms, durable friend judgements, room voting, content reports, optional account sync |
+| Full solo loop, House Judge scoring, curated fusion art, local gallery, guest Labs | Live AI scores + generated fusion images | Realtime rooms, durable friend judgements, room voting, content reports, optional account sync |
 | Multiplayer unavailable | Same as left + better solo AI | Optional server-side scoring via edge function |
 
 #### 2.3 Strengths

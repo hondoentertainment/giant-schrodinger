@@ -168,7 +168,8 @@ export function Lobby() {
     const [name, setName] = useState(user?.name || '');
     const [avatar, setAvatar] = useState(user?.avatar || AVATARS[0]);
     const [themeId, setThemeId] = useState(user?.themeId || THEMES[0].id);
-    const [scoringMode, setScoringMode] = useState(user?.scoringMode || 'human');
+    const [scoringMode, setScoringMode] = useState(user?.scoringMode || 'ai');
+    const [scoringModeChosen, setScoringModeChosen] = useState(Boolean(user?.scoringMode) && !user?.scoringModeDefaulted);
     const [mediaType, setMediaType] = useState(user?.mediaType || MEDIA_TYPES.IMAGE);
     const [useCustomImages, setUseCustomImages] = useState(user?.useCustomImages ?? false);
     const [customImages, setCustomImages] = useState(() => getCustomImages());
@@ -352,6 +353,7 @@ export function Lobby() {
             themeId,
             gradient: theme.gradient,
             scoringMode,
+            scoringModeDefaulted: !scoringModeChosen,
             mediaType,
             useCustomImages,
         });
@@ -427,7 +429,8 @@ export function Lobby() {
 
     const handleScoringModeChange = (mode) => {
         setScoringMode(mode);
-        if (user) login({ ...user, scoringMode: mode });
+        setScoringModeChosen(true);
+        if (user) login({ ...user, scoringMode: mode, scoringModeDefaulted: false });
     };
 
     const startGame = () => {
@@ -517,7 +520,7 @@ export function Lobby() {
         setName(user?.name || '');
         setAvatar(user?.avatar || AVATARS[0]);
         setThemeId(user?.themeId || THEMES[0].id);
-        setScoringMode(user?.scoringMode || 'human');
+        setScoringMode(user?.scoringMode || 'ai');
         setMediaType(normalizeMediaType(user?.mediaType) || MEDIA_TYPES.IMAGE);
         setUseCustomImages(user?.useCustomImages ?? false);
         setSessionLength(totalRounds || 3);
@@ -532,7 +535,8 @@ export function Lobby() {
             hostName: user.name,
             themeId: user.themeId || themeId,
             totalRounds: sessionLength,
-            scoringMode,
+            // Rooms vote unless the host picked AI scoring on purpose.
+            scoringMode: scoringModeChosen ? scoringMode : 'human',
         });
         setMpLoading(false);
         setMpLoadingAction(null);
@@ -908,7 +912,7 @@ export function Lobby() {
                                         <p className="text-white/45 text-[11px] leading-relaxed">
                                             {scoringMode === 'human'
                                                 ? 'You score the reveal. Friend Judge is a separate share link after any round. Live rooms use room vote when Manual.'
-                                                : 'AI scores solo rounds when configured. Friend Judge still works after reveal.'}
+                                                : 'A judge scores every line: live AI when it is available, the built-in House Judge when it is not. Friend Judge still works after reveal.'}
                                         </p>
                                     </div>
 
@@ -1352,7 +1356,7 @@ export function Lobby() {
                     <div className="grid grid-cols-2 gap-3" role="group">
                         <button
                             type="button"
-                            onClick={() => setScoringMode('human')}
+                            onClick={() => handleScoringModeChange('human')}
                             aria-pressed={scoringMode === 'human'}
                             aria-label="You score — enter the score yourself after each round"
                             className={`game-choice min-h-[44px] py-3 text-sm font-semibold transition-all ${scoringMode === 'human'
@@ -1364,9 +1368,9 @@ export function Lobby() {
                         </button>
                         <button
                             type="button"
-                            onClick={() => setScoringMode('ai')}
+                            onClick={() => handleScoringModeChange('ai')}
                             aria-pressed={scoringMode === 'ai'}
-                            aria-label="AI scores — Gemini scores your connections automatically"
+                            aria-label="AI scores — your connections are scored automatically"
                             className={`game-choice min-h-[44px] py-3 text-sm font-semibold transition-all ${scoringMode === 'ai'
                                     ? 'game-choice-selected'
                                     : ''
@@ -1378,7 +1382,7 @@ export function Lobby() {
                     <p className="mt-2 text-center text-white/50 text-xs">
                         {scoringMode === 'human'
                             ? 'You score the reveal. Friend Judge is a separate share link. Live rooms use room vote when Manual.'
-                            : 'AI scores solo rounds when configured. Friend Judge links still work after reveal.'
+                            : 'A judge scores every line: live AI when it is available, the built-in House Judge when it is not. Friend Judge links still work after reveal.'
                         }
                     </p>
                 </section>

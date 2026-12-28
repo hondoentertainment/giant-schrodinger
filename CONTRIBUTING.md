@@ -18,7 +18,7 @@ Thanks for helping. Keep changes small, documented, and honest about what requir
 
 ```bash
 npm run lint
-npm run test                 # 688 unit tests (as of July 2026)
+npm run test                 # unit tests
 npm run test:e2e:desktop     # 11 Playwright specs
 npm run build
 # or all of the above:

@@ -71,7 +71,7 @@ Return JSON array: [{"left": "concept1", "right": "concept2"}]
 Be specific and vivid. Avoid generic words. Examples: "Rubber Duck" not "Toy", "3AM Taxi Ride" not "Transportation".`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: 'gemini-3.6-flash',
       contents: prompt,
     });
 

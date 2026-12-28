@@ -36,4 +36,31 @@ test.describe('Solo game flow', () => {
         await input.press('Enter');
         await expect(page.getByText(/YOUR SCORE|HUMAN JUDGE|Preparing|Dreaming up the fusion/i)).toBeVisible({ timeout: 15000 });
     });
+
+    test('a first session is judged from start to summary with no keys or self-scoring', async ({ page }) => {
+        await page.goto('/');
+        await page.getByPlaceholder(/Enter your name/i).fill('Sam');
+        await page.getByRole('button', { name: /Play today's pair/i }).click();
+
+        const lines = ['asdf', 'gone the second you loosen your grip', 'both make you happy'];
+        const pairs = [];
+        const verdict = page.getByTestId('judge-verdict');
+        for (const [index, line] of lines.entries()) {
+            const input = page.getByPlaceholder(/What connects|e\.g\. a green roommate/i);
+            await expect(input).toBeVisible({ timeout: 15000 });
+            await expect(page.getByText(`Round ${index + 1} of 3`)).toBeVisible();
+            pairs.push(await page.locator('.game-stage-label').allInnerTexts());
+            await input.fill(line);
+            await input.press('Enter');
+            await expect(verdict).toBeVisible({ timeout: 15000 });
+            await expect(verdict).toContainText('House Judge');
+            if (index === 0) await expect(verdict).toContainText('is a keyboard, not a connection');
+            const milestone = page.getByRole('button', { name: 'Awesome' });
+            if (await milestone.isVisible()) await milestone.click();
+            await page.getByRole('button', { name: /^(Next round|See Results)$/ }).click();
+        }
+
+        expect(new Set(pairs.map(String)).size).toBe(3);
+        await expect(page.getByText(/First session in the books/i)).toBeVisible();
+    });
 });

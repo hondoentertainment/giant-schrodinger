@@ -9,9 +9,14 @@ import {
 } from "../_shared/edgeSecurity.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+// gemini-2.0-flash was shut down on June 1, 2026. Override with a secret when this one retires.
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.6-flash";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
-const RATE_LIMIT_MAX = 12;
+// A session is up to 7 rounds, plus one second chance per round.
+const RATE_LIMIT_MAX = 40;
+// Caps Gemini spend per running instance, whoever is calling.
+const GLOBAL_RATE_LIMIT_MAX = 400;
 
 const DIFFICULTY_CONFIGS: Record<string, { scoringStrictness: number }> = {
   easy: { scoringStrictness: 1.3 },
@@ -66,8 +71,11 @@ serve(async (req: Request) => {
   }
 
   const rateLimitKey = getRateLimitKey(req);
-  if (isRateLimited(rateLimitKey, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS)) {
-    return jsonResponse(req, { error: "Rate limit exceeded. Max 12 submissions per hour." }, 429);
+  if (
+    isRateLimited(rateLimitKey, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS) ||
+    isRateLimited("global", GLOBAL_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS)
+  ) {
+    return jsonResponse(req, { error: `Rate limit exceeded. Max ${RATE_LIMIT_MAX} submissions per hour.` }, 429);
   }
 
   let body: {
