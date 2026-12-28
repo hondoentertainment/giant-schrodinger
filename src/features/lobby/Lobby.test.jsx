@@ -318,6 +318,7 @@ describe('Lobby', () => {
     it('shows profile form when user is not logged in', () => {
         render(<Lobby />);
         expect(screen.getByPlaceholderText('Enter your name...')).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Username' })).toBeInTheDocument();
         expect(screen.getByText(/Week of leftover sparklers/i)).toBeInTheDocument();
         expect(screen.getByText(/Morning coffee × A robot hitting snooze/i)).toBeInTheDocument();
         expect(screen.queryByText('Media Type')).not.toBeInTheDocument();

@@ -1230,9 +1230,10 @@ export function Lobby() {
             )}
             <form onSubmit={handleSubmit} className="space-y-4">
                 <section aria-labelledby="profile-username">
-                    <label id="profile-username" className="game-section-label mb-2 block">Username</label>
+                    <label id="profile-username" htmlFor="profile-name" className="game-section-label mb-2 block">Username</label>
                     <div className="relative">
                         <input
+                            id="profile-name"
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value.trimStart())}

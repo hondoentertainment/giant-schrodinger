@@ -16,6 +16,11 @@ test.describe('Accessibility', () => {
         expect(['BUTTON', 'A', 'INPUT']).toContain(focused);
     });
 
+    test('create profile username is labeled', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.getByRole('textbox', { name: 'Username' })).toBeVisible();
+    });
+
     test('no major accessibility violations on landing', async ({ page }) => {
         await page.goto('/');
         const body = page.locator('body');

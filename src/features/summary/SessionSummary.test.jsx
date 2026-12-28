@@ -120,6 +120,16 @@ describe('SessionSummary', () => {
         expect(screen.queryByText(/Round breakdown/i)).not.toBeInTheDocument();
     });
 
+    it('offers a lobby return when the session has no rounds', async () => {
+        const user = userEvent.setup();
+        mockSessionResults = [];
+        render(<SessionSummary />);
+        expect(screen.getByText(/No results to show/i)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Back to Lobby/i }));
+        expect(mockEndSession).toHaveBeenCalled();
+        expect(mockSetGameState).toHaveBeenCalledWith('LOBBY');
+    });
+
     it('hides streak copy when there is no streak data', () => {
         mockStats = { totalRounds: 6, currentStreak: 0, lastPlayedDate: null };
         mockIsDailyChallenge = false;

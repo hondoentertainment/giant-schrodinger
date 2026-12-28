@@ -182,7 +182,8 @@ export function Round({ onSubmit }) {
 
     if (!assets.left || !assets.right) {
         return (
-            <div className="w-full max-w-6xl flex flex-col items-center animate-in fade-in duration-500">
+            <div className="w-full max-w-6xl flex flex-col items-center animate-in fade-in duration-500" role="status" aria-live="polite">
+                <span className="sr-only">Loading this pair</span>
                 <div className="w-full flex justify-between items-center px-8 mb-4">
                     <div className="h-8 w-32 bg-white/10 rounded-lg animate-pulse" />
                     <div className="h-12 w-16 bg-white/10 rounded-lg animate-pulse" />
@@ -297,16 +298,16 @@ export function Round({ onSubmit }) {
 
             <form onSubmit={handleSubmit} className="game-play-col--wide mt-6 sm:mt-8 relative z-20">
                 {showFirstRoundCoaching && (
-                    <div className="mb-4 hidden sm:block rounded-[22px] border border-white/10 bg-white/[0.06] p-4 text-center backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-500">
+                    <div className="mb-4 rounded-[22px] border border-white/10 bg-white/[0.06] p-4 text-center backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-500">
                         <p className="text-white font-semibold">First round tip</p>
-                        <p className="text-white/55 text-sm mt-1">
+                        <p className="text-[var(--game-text-secondary)] text-sm mt-1">
                             {roundMediaType === MEDIA_TYPES.MEMES_VIDEOS
                                 ? 'Connect the vibe, not just the visuals — a meme and a clip can share energy even when they look unrelated.'
                                 : 'Aim for a phrase that works for both prompts and has a little surprise. Specific beats generic.'}
                         </p>
                     </div>
                 )}
-                <p className="text-center text-white/55 text-[15px] leading-snug mb-3">
+                <p className="text-center text-[var(--game-text-secondary)] text-[15px] leading-snug mb-3">
                     {isFirstRoundOfSession
                         ? 'One phrase that fits both'
                         : roundMediaType === MEDIA_TYPES.AUDIO
@@ -315,7 +316,9 @@ export function Round({ onSubmit }) {
                         ? 'Write one phrase that lives in both clips.'
                         : 'Write one phrase that lives in both circles.'}
                 </p>
+                <label htmlFor="round-line" className="sr-only">Your connecting line</label>
                 <input
+                    id="round-line"
                     type="text"
                     value={submission}
                     onChange={(e) => {
@@ -340,7 +343,7 @@ export function Round({ onSubmit }) {
                     autoFocus
                     onFocus={(event) => event.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' })}
                 />
-                <div className="sticky bottom-0 z-30 mt-4 space-y-3 bg-gradient-to-t from-[#07070a] via-[#07070a]/95 to-transparent pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-white/40 text-sm sm:static sm:bg-none sm:pb-0">
+                <div className="sticky bottom-0 z-30 mt-4 space-y-3 bg-gradient-to-t from-[#07070a] via-[#07070a]/95 to-transparent pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-[var(--game-text-secondary)] text-sm sm:static sm:bg-none sm:pb-0">
                     <button
                         type="button"
                         onClick={handleSubmit}
@@ -349,8 +352,8 @@ export function Round({ onSubmit }) {
                     >
                         Lock it in
                     </button>
-                    <div className="hidden sm:block text-white/40">Press <span className="font-semibold text-white/80">Return</span> to submit</div>
-                    <div className="hidden sm:block text-white/30 text-xs">
+                    <div className="hidden sm:block text-[var(--game-text-secondary)]">Press <span className="font-semibold text-white/80">Return</span> to submit</div>
+                    <div className="hidden sm:block text-[var(--game-text-tertiary)] text-xs">
                         Scored on Wit · Logic · Originality · Clarity
                     </div>
                 </div>

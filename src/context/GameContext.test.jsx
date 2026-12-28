@@ -38,6 +38,21 @@ describe('GameContext scoring', () => {
         expect(getDailyChallengeSummary().latestScore).toBe(10);
     });
 
+    it('zeroes double-or-nothing below the advertised threshold', () => {
+        const game = setup();
+        act(() => game.current.startSession(5, false));
+        act(() => game.current.completeRound({ score: 8 }));
+        act(() => game.current.nextRound());
+        act(() => game.current.completeRound({ score: 8 }));
+        act(() => game.current.nextRound());
+        act(() => game.current.completeRound({ score: 8 }));
+        act(() => game.current.nextRound());
+        expect(game.current.currentModifier?.id).toBe('doubleOrNothing');
+        act(() => game.current.completeRound({ score: 6 }));
+        expect(game.current.sessionResults.at(-1).score).toBe(6);
+        expect(game.current.sessionResults.at(-1).points).toBe(0);
+    });
+
     it('allows one second chance per round and takes back its points', () => {
         const game = setup();
         act(() => game.current.startSession(3, true));

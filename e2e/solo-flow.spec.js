@@ -46,14 +46,16 @@ test.describe('Solo game flow', () => {
         const pairs = [];
         const verdict = page.getByTestId('judge-verdict');
         for (const [index, line] of lines.entries()) {
-            const input = page.getByPlaceholder(/What connects|e\.g\. a green roommate/i);
+            const input = page.getByLabel(/Your connecting line/i);
             await expect(input).toBeVisible({ timeout: 15000 });
             await expect(page.getByText(`Round ${index + 1} of 3`)).toBeVisible();
+            if (index === 0) await expect(page.getByText(/First round tip/i)).toBeVisible();
             pairs.push(await page.locator('.game-stage-label').allInnerTexts());
             await input.fill(line);
             await input.press('Enter');
             await expect(verdict).toBeVisible({ timeout: 15000 });
             await expect(verdict).toContainText('House Judge');
+            await expect(page.getByTestId('round-points')).toContainText(/Daily 1\.5x/);
             if (index === 0) await expect(verdict).toContainText('is a keyboard, not a connection');
             const milestone = page.getByRole('button', { name: 'Awesome' });
             if (await milestone.isVisible()) await milestone.click();

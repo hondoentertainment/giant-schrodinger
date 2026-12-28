@@ -22,4 +22,17 @@ describe('getRoundPoints', () => {
         expect(describeBonuses(showdown, true)).toBe('Final Showdown 2x · Daily 1.5x');
         expect(describeBonuses({ id: 'normal' })).toBe('');
     });
+
+    it('pays daily points on a standard round and labels speed', () => {
+        expect(getRoundPoints(8, { id: 'normal', scoreFactor: 1 }, true)).toBe(12);
+        expect(describeBonuses(speed, false)).toBe('Speed Round 1.5x');
+        expect(describeBonuses({ id: 'normal' }, true)).toBe('Daily 1.5x');
+        expect(describeBonuses(doubleOrNothing, false)).toBe('Double or Nothing 2x');
+    });
+
+    it('treats missing scores and modifiers as a plain round', () => {
+        expect(getRoundPoints(undefined, null)).toBe(0);
+        expect(getRoundPoints('nope', undefined)).toBe(0);
+        expect(getRoundPoints(9, null, false)).toBe(9);
+    });
 });

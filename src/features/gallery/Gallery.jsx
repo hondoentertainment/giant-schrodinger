@@ -436,6 +436,15 @@ export function Gallery() {
                     icon="🖼️"
                     title="Your best lines will land here after round 1"
                     description="Play a round and the keepers show up here like trading cards."
+                    action={(
+                        <button
+                            type="button"
+                            onClick={() => setGameState('LOBBY')}
+                            className="wordle-button wordle-primary min-h-[44px]"
+                        >
+                            Play a round
+                        </button>
+                    )}
                 />
             ) : (
                 <>
@@ -499,12 +508,12 @@ export function Gallery() {
                         ))}
                     </div>
                     {loadingJudgements && (
-                        <p className="text-white/40 text-sm mb-4" role="status" aria-live="polite">
+                        <p className="text-[var(--game-text-secondary)] text-sm mb-4" role="status" aria-live="polite">
                             Loading friend feedback...
                         </p>
                     )}
                     {!loadingJudgements && sorted.length === 0 && (
-                        <p className="text-white/40 text-sm mb-4" role="status">
+                        <p className="text-[var(--game-text-secondary)] text-sm mb-4" role="status">
                             {payoffFilter === 'judged'
                                 ? 'No friend feedback yet. Share a round for judging to fill this view.'
                                 : mediaFilter !== 'all'

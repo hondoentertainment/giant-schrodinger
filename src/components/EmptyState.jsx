@@ -6,7 +6,7 @@ export function EmptyState({ icon = '✨', title, description, action, className
             <div className="text-5xl mb-4" aria-hidden="true">{icon}</div>
             <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
             {description && (
-                <p className="text-white/45 text-sm max-w-sm mx-auto mb-4">{description}</p>
+                <p className="text-[var(--game-text-secondary)] text-sm max-w-sm mx-auto mb-4">{description}</p>
             )}
             {action}
         </div>

@@ -154,6 +154,15 @@ describe('Gallery', () => {
     await waitFor(() => {
       expect(screen.getByText(/Your best lines will land here after round 1/i)).toBeInTheDocument();
     });
+    expect(screen.getByRole('button', { name: /Play a round/i })).toBeInTheDocument();
+  });
+
+  it('sends an empty gallery back to the lobby to play', async () => {
+    const user = userEvent.setup();
+    mockCollisions = [];
+    render(<Gallery />);
+    await user.click(await screen.findByRole('button', { name: /Play a round/i }));
+    expect(mockSetGameState).toHaveBeenCalledWith('LOBBY');
   });
 
   it('clicking Back to Lobby sets game state to LOBBY', async () => {

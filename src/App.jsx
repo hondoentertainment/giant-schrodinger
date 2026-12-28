@@ -47,10 +47,10 @@ import { initNativeShell } from './lib/nativeShell'
 
 function LoadingFallback() {
     return (
-        <div className="flex items-center justify-center min-h-[200px]">
+        <div className="flex items-center justify-center min-h-[200px]" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
-                <div className="h-8 w-8 rounded-full border-2 border-white/15 border-t-game-accent animate-spin" />
-                <p className="text-sm font-medium text-white/50">Loading...</p>
+                <div className="h-8 w-8 rounded-full border-2 border-white/15 border-t-game-accent animate-spin" aria-hidden="true" />
+                <p className="text-sm font-medium text-[var(--game-text-secondary)]">Loading...</p>
             </div>
         </div>
     );

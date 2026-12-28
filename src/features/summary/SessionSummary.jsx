@@ -13,6 +13,7 @@ import { trackEvent } from '../../services/analytics';
 import { LINK_COPIED_MESSAGE, shareOrCopy } from '../../lib/shareOrCopy';
 import { markFirstSessionCelebrated, shouldCelebrateFirstSession } from '../../lib/firstSession';
 import { getSessionPlayCta, SessionNextActions } from './SessionNextActions';
+import { EmptyState } from '../../components/EmptyState';
 
 function RoundCard({ result, index, feedback }) {
     const mod = result.modifier;
@@ -41,7 +42,7 @@ function RoundCard({ result, index, feedback }) {
                     <div className="text-white/75 text-sm mt-0.5 truncate italic">&ldquo;{result.submission}&rdquo;</div>
                 )}
                 {result.breakdown && (
-                    <div className="text-white/30 text-xs mt-0.5">
+                    <div className="text-[var(--game-text-tertiary)] text-xs mt-0.5">
                         W:{result.breakdown.wit} L:{result.breakdown.logic} O:{result.breakdown.originality} C:{result.breakdown.clarity}
                     </div>
                 )}
@@ -219,12 +220,20 @@ export function SessionSummary() {
 
     if (!sessionResults.length) {
         return (
-            <div className="text-center text-white/45 py-12">
-                <p>No results to show.</p>
-                <button onClick={handleBackToLobby} className="mt-4 text-white/70 underline">
-                    Back to Lobby
-                </button>
-            </div>
+            <EmptyState
+                icon="📝"
+                title="No results to show"
+                description="Finish a round and the scores land here."
+                action={(
+                    <button
+                        type="button"
+                        onClick={handleBackToLobby}
+                        className="wordle-button wordle-primary min-h-[44px]"
+                    >
+                        Back to Lobby
+                    </button>
+                )}
+            />
         );
     }
 
