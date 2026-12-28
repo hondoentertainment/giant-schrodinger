@@ -20,7 +20,7 @@ The product already supports:
 
 **Differentiation:** a simple prompt game that behaves like a replayable creative system — not a one-shot novelty demo.
 
-Repo name / GitHub Pages base path: `giant-schrodinger`. Product name in UI and docs: **Venn with Friends**.
+Repo name / local Vite base path: `giant-schrodinger`. Product name in UI and docs: **Venn with Friends**. Live site: https://giant-schrodinger.vercel.app.
 
 ---
 
@@ -284,7 +284,7 @@ Instrument via existing telemetry bridge (`vwf:telemetry` / optional PostHog + S
 | Backend | Supabase (Realtime, Postgres RPCs, Storage, Edge Functions) |
 | AI | Google Gemini (`score-submission` edge preferred in prod; client fallback gated) |
 | Media | Pexels / Giphy via edge functions; Picsum / curated fallbacks |
-| Hosting | Vercel (primary prod) + GitHub Pages (base `/giant-schrodinger/`) |
+| Hosting | Vercel (primary prod). GitHub Pages redirects to Vercel |
 | Tests | Vitest + Testing Library; Playwright E2E |
 | Optional | Discord bot, Sentry, PostHog, PWA |
 

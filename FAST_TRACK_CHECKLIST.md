@@ -14,7 +14,7 @@ npm run build             # Production build should succeed
 
 - **Local**: http://localhost:5173/giant-schrodinger/
 - **Production**: https://giant-schrodinger.vercel.app
-- **GitHub Pages**: https://hondoentertainment.github.io/giant-schrodinger
+- **GitHub Pages**: retired redirect to https://giant-schrodinger.vercel.app
 
 ---
 

@@ -48,7 +48,7 @@ Use this before pushing a release candidate or merging a deployment-bound change
 
 - [ ] Required production secrets are configured
 - [ ] `supabase/schema.sql` has been applied in the target Supabase project
-- [ ] GitHub Pages or Vercel deployment target is confirmed
+- [ ] Vercel production deployment target is confirmed
 - [ ] Preview build has been smoke-tested locally
 - [ ] Telemetry sink/monitoring path is confirmed
 - [ ] Any known limitations are documented in PRD/README/release notes

@@ -66,8 +66,8 @@ Full registry: [PRD.md §2](PRD.md).
 
 ## Deployment
 
-- **Vercel** — primary production (`vercel.json`). See [DEPLOYMENT.md](DEPLOYMENT.md).
-- **GitHub Pages** — workflow at `.github/workflows/deploy.yml`; base path `/giant-schrodinger/`.
+- **Vercel** — primary production at https://giant-schrodinger.vercel.app (`vercel.json`). See [DEPLOYMENT.md](DEPLOYMENT.md).
+- **GitHub Pages** — retired. `.github/workflows/deploy.yml` publishes a redirect from https://hondoentertainment.github.io/giant-schrodinger/ to the Vercel app. Local Vite still uses the `/giant-schrodinger/` base path.
 
 ## Environment Variables
 

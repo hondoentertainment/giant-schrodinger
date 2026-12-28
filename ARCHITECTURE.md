@@ -122,7 +122,7 @@ Realtime publication includes `rooms`, `room_players`, `room_submissions`, and `
 | Host | Base path | Notes |
 |---|---|---|
 | Local Vite | `/giant-schrodinger/` | Match Pages path in `vite.config` |
-| GitHub Pages | `/giant-schrodinger/` | `.github/workflows/deploy.yml` |
+| GitHub Pages | redirect only | `.github/workflows/deploy.yml` publishes `pages-redirect/` to Vercel |
 | Vercel | `/` | Primary production URL in [PRODUCTION_TEST_REPORT.md](PRODUCTION_TEST_REPORT.md) |
 
 ## Security notes

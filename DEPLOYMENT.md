@@ -2,12 +2,13 @@
 
 **Last updated:** July 14, 2026
 
-This repo supports static frontend deployment on **Vercel** (current primary production URL) and **GitHub Pages**. Product/launch status: [PRD.md](PRD.md) · [PRODUCTION_TEST_REPORT.md](PRODUCTION_TEST_REPORT.md).
+This repo deploys the live game on **Vercel**. GitHub Pages only serves a redirect to that URL. Product/launch status: [PRD.md](PRD.md) · [PRODUCTION_TEST_REPORT.md](PRODUCTION_TEST_REPORT.md).
 
 ## Current deployment assets in the repo
 
 - Vercel config: `vercel.json` (primary prod: https://giant-schrodinger.vercel.app)
-- GitHub Pages workflow: `.github/workflows/deploy.yml`
+- GitHub Pages redirect workflow: `.github/workflows/deploy.yml` (static files in `pages-redirect/`)
+- Pull-request and main CI: `.github/workflows/ci.yml`
 - Vite config with host-aware base path: `vite.config.js`
 
 ## Option A: Vercel (recommended for SPA routing)
@@ -21,31 +22,13 @@ vercel --prod
 
 See [SETUP_BACKEND.md](SETUP_BACKEND.md) for Supabase + edge secrets, and [PRODUCTION_REHEARSAL.md](PRODUCTION_REHEARSAL.md) for the launch gate.
 
-## Option B: GitHub Pages
+## Option B: GitHub Pages (redirect only)
 
-### 1. Confirm repository settings
+https://hondoentertainment.github.io/giant-schrodinger/ is retired as a playable build. The Pages workflow uploads `pages-redirect/`, which uses a canonical link, meta refresh, and a JavaScript redirect (query string and hash preserved) to https://giant-schrodinger.vercel.app.
 
-- Repository Pages source should be set to `GitHub Actions`
-- Default branch should include the workflow file
+The workflow runs when `pages-redirect/` or `.github/workflows/deploy.yml` change on `main`, and on `workflow_dispatch`. It does not run on every product push.
 
-### 2. Optional secrets
-
-Add these only if you want live services in production:
-
-- `VITE_GEMINI_API_KEY`
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
-
-If no secrets are configured, the app still deploys and remains playable in local/mock mode for supported features.
-
-### 3. Workflow behavior
-
-The existing workflow currently does this on pushes to `main`:
-
-1. `npm ci`
-2. install Playwright Chromium
-3. `npm run verify:release`
-4. deploy `dist/` to GitHub Pages
+If Pages still serves an old app build after merge, republish with **Actions → Redirect GitHub Pages to Vercel → Run workflow**. To take Pages down entirely: **Settings → Pages → unpublish** (or set Source to None).
 
 ## Local preflight before shipping
 
@@ -71,7 +54,7 @@ Preview default URL:
 
 Playwright release verification starts its own strict preview server on `http://localhost:4174/` by default so it cannot accidentally reuse another local app on Vite's default port. Override with `PLAYWRIGHT_PORT` when needed, or set `PLAYWRIGHT_BASE_URL` to test an already-hosted environment.
 
-When built for GitHub Pages, the app uses the `/giant-schrodinger/` base path. When built on Vercel, `vite.config.js` detects `VERCEL` and uses `/` so the production alias works at the domain root.
+Local Vite and Playwright still use the `/giant-schrodinger/` base path. When built on Vercel, `vite.config.js` detects `VERCEL` and uses `/` so the production alias works at the domain root.
 
 To smoke-test the Vercel production URL after deploy:
 
@@ -146,11 +129,11 @@ This keeps the frontend vendor-neutral while making it easy to plug in Sentry, P
 
 ## Troubleshooting
 
-### Assets 404 on GitHub Pages
+### Old GitHub Pages URL still shows the game
 
-- Check that Pages is deploying from the workflow
-- Confirm repo name still matches `/giant-schrodinger/`
-- Confirm the workflow is building in CI, not from a local custom command
+- Confirm `.github/workflows/deploy.yml` published `pages-redirect/`
+- Re-run **Redirect GitHub Pages to Vercel**
+- Or unpublish Pages in repository Settings
 
 ### Workflow fails on tests
 

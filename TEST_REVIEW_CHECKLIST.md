@@ -3,7 +3,8 @@
 ## Testing URLs
 
 - **Local Development**: http://localhost:5173/giant-schrodinger/
-- **GitHub Pages (after deployment)**: https://hondoentertainment.github.io/giant-schrodinger
+- **Production**: https://giant-schrodinger.vercel.app
+- **GitHub Pages**: retired; old URL redirects to production
 
 ## Automated Test Coverage
 
@@ -416,12 +417,9 @@ Document errors found:
 
 ## 🚀 Deployment Checklist
 
-### GitHub Pages Setup
-- [ ] Repository settings > Pages configured
-- [ ] Source set to "gh-pages" branch
-- [ ] Custom domain configured (if applicable)
-- [ ] HTTPS enforced
-- [ ] Build deployed successfully
+### Hosting
+- [ ] Vercel production URL loads the current build
+- [ ] GitHub Pages URL redirects to https://giant-schrodinger.vercel.app
 
 ### Environment Variables
 - [ ] .env file NOT committed to git

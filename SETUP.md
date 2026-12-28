@@ -119,13 +119,13 @@ npm run test:e2e:desktop
 
 ## 6. Production secrets
 
-For GitHub Pages deployment, add these repository secrets if you want live services in production:
+Set live-service keys on **Vercel** (and GitHub Actions only where CI still needs them for hosted rehearsal):
 
 - `VITE_GEMINI_API_KEY`
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-The workflow at `.github/workflows/deploy.yml` already reads those secrets during test and build steps.
+GitHub Pages no longer builds the app. `.github/workflows/deploy.yml` publishes a static redirect to https://giant-schrodinger.vercel.app.
 
 ## 7. Current limitation note
 
