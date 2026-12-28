@@ -85,9 +85,9 @@ export function JudgeRound({ payload, onDone }) {
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-                <div className="w-16 h-16 rounded-full border-4 border-t-game-accent border-white/10 animate-spin mb-4" />
-                <p className="text-white/60">Loading round...</p>
+            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center" role="status" aria-live="polite">
+                <div className="w-16 h-16 rounded-full border-4 border-t-game-accent border-white/10 animate-spin mb-4" aria-hidden="true" />
+                <p className="text-[var(--game-text-secondary)]">Loading round...</p>
             </div>
         );
     }

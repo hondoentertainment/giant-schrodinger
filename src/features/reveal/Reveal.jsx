@@ -467,7 +467,7 @@ export function Reveal({ submission, assets }) {
                 <h2 id="reveal-status" className="text-2xl sm:text-3xl font-display font-bold text-white mb-2 animate-pulse" role="status" aria-live="polite">
                     {status}
                 </h2>
-                <p className="text-white/40 italic">&ldquo;{submission}&rdquo;</p>
+                <p className="text-[var(--game-text-secondary)] italic">&ldquo;{submission}&rdquo;</p>
             </div>
         );
     }
@@ -633,10 +633,10 @@ export function Reveal({ submission, assets }) {
                                 ))}
                             </div>
                         )}
-                        {bonusLabel && (
+                        {(bonusLabel || isDailyChallenge) && (
                             <p className="mt-3 text-sm text-amber-100/90" data-testid="round-points">
                                 <span className="font-semibold tabular-nums">+{roundPoints} points</span>
-                                <span className="text-white/55"> · {bonusLabel}</span>
+                                {bonusLabel ? <span className="text-[var(--game-text-secondary)]"> · {bonusLabel}</span> : null}
                             </p>
                         )}
                         <p className="sr-only">
@@ -655,7 +655,7 @@ export function Reveal({ submission, assets }) {
                         {scoringMode === 'ai' && result.commentary && (
                             <p className="mt-3 border-t border-white/10 pt-3 text-[15px] leading-snug text-white/80" data-testid="judge-verdict">
                                 {result.commentary}
-                                <span className="mt-1 block text-xs text-white/45">
+                                <span className="mt-1 block text-xs text-[var(--game-text-secondary)]">
                                     {result.isMock ? 'House Judge' : 'Gemini AI Host'}
                                 </span>
                             </p>
@@ -691,7 +691,7 @@ export function Reveal({ submission, assets }) {
                         <button
                             type="button"
                             onClick={() => setGameState('GALLERY')}
-                            className="min-h-[44px] text-white/45 hover:text-white underline"
+                            className="min-h-[44px] text-[var(--game-text-secondary)] hover:text-white underline"
                             aria-label="View connection gallery"
                         >
                             Gallery
@@ -699,7 +699,7 @@ export function Reveal({ submission, assets }) {
                         <button
                             type="button"
                             onClick={() => setGameState('LOBBY')}
-                            className="min-h-[44px] text-white/45 hover:text-white underline"
+                            className="min-h-[44px] text-[var(--game-text-secondary)] hover:text-white underline"
                         >
                             Lobby
                         </button>

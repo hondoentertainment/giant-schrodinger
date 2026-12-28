@@ -12,6 +12,8 @@ let mockScoringMode = 'ai';
 let mockRoundNumber = 1;
 let mockTotalRounds = 3;
 const mockClipboardWriteText = vi.fn();
+let mockIsDailyChallenge = false;
+let mockCurrentModifier = { id: 'normal', label: 'Standard Round', timeFactor: 1.0, scoreFactor: 1.0, icon: '🎯' };
 
 vi.mock('../../context/GameContext', () => ({
     useGame: () => ({
@@ -20,9 +22,10 @@ vi.mock('../../context/GameContext', () => ({
         completeRound: mockCompleteRound,
         roundNumber: mockRoundNumber,
         totalRounds: mockTotalRounds,
-        currentModifier: { id: 'normal', label: 'Standard Round', timeFactor: 1.0, scoreFactor: 1.0, icon: '🎯' },
+        currentModifier: mockCurrentModifier,
         nextRound: mockNextRound,
         sessionResults: [],
+        isDailyChallenge: mockIsDailyChallenge,
     }),
 }));
 
@@ -129,6 +132,10 @@ vi.mock('../../data/themes', () => ({
     MEDIA_TYPES: { IMAGE: 'image', VIDEO: 'video', AUDIO: 'audio' },
 }));
 
+vi.mock('../../services/dailyChallenge', () => ({
+    getDailyChallenge: () => ({ themeId: 'classic', mediaType: 'image' }),
+}));
+
 vi.mock('../../lib/scoreBands', () => ({
     getScoreBand: () => ({ label: 'Brilliant', color: 'from-yellow-300 to-amber-600' }),
 }));
@@ -164,6 +171,8 @@ describe('Reveal', () => {
         mockScoringMode = 'ai';
         mockRoundNumber = 1;
         mockTotalRounds = 3;
+        mockIsDailyChallenge = false;
+        mockCurrentModifier = { id: 'normal', label: 'Standard Round', timeFactor: 1.0, scoreFactor: 1.0, icon: '🎯' };
         vi.clearAllMocks();
         mockClipboardWriteText.mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', {
@@ -284,6 +293,15 @@ describe('Reveal', () => {
         render(<Reveal submission={mockSubmission} assets={mockAssets} />);
         expect(screen.getByText(`\u201c${mockSubmission}\u201d`)).toBeInTheDocument();
         expect(await screen.findByText(/Great connection between Cat and Dog!/, {}, { timeout: 3000 })).toBeInTheDocument();
+    });
+
+    it('shows daily session points without changing the 1-10 judge score', async () => {
+        mockIsDailyChallenge = true;
+        render(<Reveal submission={mockSubmission} assets={mockAssets} />);
+
+        expect(await screen.findByTestId('round-points', {}, { timeout: 3000 })).toHaveTextContent('+12 points');
+        expect(screen.getByTestId('round-points')).toHaveTextContent('Daily 1.5x');
+        expect(mockCompleteRound).toHaveBeenCalledWith(expect.objectContaining({ score: 8 }));
     });
 
     it('shows the House Judge verdict when live AI is offline, with no self-score form', async () => {
