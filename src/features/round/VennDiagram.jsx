@@ -105,7 +105,7 @@ function VennImage({ asset }) {
 
     if (fallbackLevel >= 2 || !src) {
         return (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-800 text-white text-2xl font-bold p-4 text-center">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-800 text-white text-sm sm:text-xl font-bold px-[24%] text-center">
                 {asset.label || 'Mystery Concept'}
             </div>
         );

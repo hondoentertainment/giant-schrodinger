@@ -37,6 +37,14 @@ import { MuteToggle } from '../../components/MuteToggle';
 
 const AVATARS = ['👽', '🎨', '🧠', '👾', '🤖', '🔮', '🎪', '🎭', '🎯', '⭐', '🏆', '🔥'];
 
+function SameRoomButton({ onClick }) {
+    return (
+        <button type="button" onClick={onClick} className="wordle-button w-full min-h-[49px] text-base">
+            Same room, one phone
+        </button>
+    );
+}
+
 function LobbyOverflowMenu({ onGallery, onHowTo, onSettings, onAchievements }) {
     const [open, setOpen] = useState(false);
     const menuRef = useRef(null);
@@ -761,6 +769,7 @@ export function Lobby() {
                                 Join friends room
                                 {!backendReady && <WifiOff className="w-4 h-4 opacity-50 ml-2" />}
                             </button>
+                            <SameRoomButton onClick={() => setGameState('COUCH')} />
                             <LobbyOverflowMenu
                                 onGallery={() => setGameState('GALLERY')}
                                 onHowTo={() => {
@@ -1288,6 +1297,7 @@ export function Lobby() {
                 >
                     Join Lobby
                 </button>
+                <SameRoomButton onClick={() => setGameState('COUCH')} />
                 </div>
 
                 <details
