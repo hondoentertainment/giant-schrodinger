@@ -55,12 +55,18 @@ export function crewProblem(names = []) {
     return null;
 }
 
-/** Pairs this crew has not seen come first; the rest only fill a shortfall. */
+/** Adds pairs to a crew's history, which runs from longest ago to most recent. */
+export function addToHistory(usedPairIds, pairIds) {
+    const latest = new Set(pairIds);
+    return [...usedPairIds.filter((id) => !latest.has(id)), ...latest];
+}
+
+/** Pairs this crew has not seen come first, then the ones they saw longest ago. */
 function dealPairs(count, usedPairIds, random) {
     const used = new Set(usedPairIds);
-    const fresh = shuffle(COUCH_PAIRS.filter((pair) => !used.has(pair.id)), random);
-    const seen = shuffle(COUCH_PAIRS.filter((pair) => used.has(pair.id)), random);
-    return [...fresh, ...seen].slice(0, count).map((pair) => pair.id);
+    const fresh = shuffle(COUCH_PAIRS.map(({ id }) => id).filter((id) => !used.has(id)), random);
+    const seen = usedPairIds.filter((id) => COUCH_PAIRS.some((pair) => pair.id === id));
+    return shuffle([...fresh, ...seen].slice(0, count), random);
 }
 
 export function createCouchGame({ names, rounds = 3, usedPairIds = [], random = Math.random }) {
@@ -251,15 +257,12 @@ export function getShareText(game) {
     ].filter(Boolean).join('\n');
 }
 
-/** A rematch keeps the crew and skips every pair they have already seen. */
+/** A rematch keeps the crew and repeats a pair only once every other has been seen. */
 export function rematch(game, random = Math.random) {
-    const played = [...game.usedPairIds, ...game.rounds.map(({ pairId }) => pairId)];
-    const used = new Set(played);
-    const runsDry = COUCH_PAIRS.filter(({ id }) => !used.has(id)).length < game.rounds.length;
     return createCouchGame({
         names: game.players.map(({ name }) => name),
         rounds: game.rounds.length,
-        usedPairIds: runsDry ? game.rounds.map(({ pairId }) => pairId) : played,
+        usedPairIds: addToHistory(game.usedPairIds, game.rounds.map(({ pairId }) => pairId)),
         random,
     });
 }

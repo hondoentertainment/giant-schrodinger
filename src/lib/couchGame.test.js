@@ -127,22 +127,25 @@ describe('the finale', () => {
 });
 
 describe('rematch', () => {
-    it('keeps the crew and never repeats a pair until they run out', () => {
+    it('keeps the crew, uses up every pair, then repeats the ones seen longest ago', () => {
+        const idsOf = (game) => game.rounds.map(({ pairId }) => pairId);
         let game = start(undefined, { rounds: 7 });
-        const seen = new Set(game.rounds.map(({ pairId }) => pairId));
-        const fullGames = Math.floor(COUCH_PAIRS.length / 7);
-        for (let i = 1; i < fullGames; i += 1) {
+        const games = [idsOf(game)];
+        const needed = Math.ceil(COUCH_PAIRS.length / 7);
+        for (let i = 1; i < needed; i += 1) {
             game = rematch(game, seeded(i + 1));
-            game.rounds.forEach(({ pairId }) => {
-                expect(seen.has(pairId)).toBe(false);
-                seen.add(pairId);
-            });
+            games.push(idsOf(game));
         }
-        const last = new Set(game.rounds.map(({ pairId }) => pairId));
-        const wrapped = rematch(game, seeded(99));
-        expect(wrapped.players).toEqual(game.players);
-        expect(wrapped.rounds).toHaveLength(7);
-        expect(wrapped.rounds.some(({ pairId }) => last.has(pairId))).toBe(false);
+        expect(new Set(games.flat()).size).toBe(COUCH_PAIRS.length);
+        expect(game.players).toEqual(start().players);
+
+        const repeats = games.at(-1).filter((id) => games.slice(0, -1).flat().includes(id));
+        expect(repeats).toHaveLength(needed * 7 - COUCH_PAIRS.length);
+        repeats.forEach((id) => expect(games[0]).toContain(id));
+
+        const next = idsOf(rematch(game, seeded(99)));
+        expect(new Set(next).size).toBe(7);
+        next.forEach((id) => expect([...games[0], ...games[1]]).toContain(id));
     });
 });
 

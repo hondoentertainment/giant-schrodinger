@@ -14,6 +14,7 @@ import { shareOrCopy } from '../../lib/shareOrCopy';
 import { preloadImages } from '../../lib/offlineReady';
 import { CANONICAL_ORIGIN } from '../../lib/siteIdentity';
 import {
+    addToHistory,
     ballotFor,
     castVote,
     COUCH_SECONDS,
@@ -461,7 +462,7 @@ export function CouchGame({ onBack }) {
         setReadyKey(null);
         saveCrew({
             names: next.players.map(({ name }) => name),
-            usedPairIds: [...new Set([...next.usedPairIds, ...next.rounds.map(({ pairId }) => pairId)])],
+            usedPairIds: addToHistory(next.usedPairIds, next.rounds.map(({ pairId }) => pairId)),
         });
         // Fetch every picture now, so losing signal mid-game changes nothing.
         preloadImages(next.rounds.flatMap((round) => Object.values(assetsFor(getPair(round))).map(({ url }) => url)));
