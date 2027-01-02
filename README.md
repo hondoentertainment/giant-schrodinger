@@ -11,6 +11,7 @@ A creative party game where players connect two prompts with one witty phrase. S
 - Solo sessions with 3, 5, or 7 rounds
 - Daily challenge mode
 - AI judge and manual judge options
+- Same-room play: 2 to 8 people pass one phone and try to outvote the House, with no account or signal
 - Share a round for friend judging
 - Realtime multiplayer rooms (requires Supabase)
 - Personal gallery/history of saved creations
@@ -27,6 +28,7 @@ A creative party game where players connect two prompts with one witty phrase. S
 | Fusion images | Curated fallback | Yes | N/A | Falls back to curated fusion art |
 | Friend judging links | Basic/local fallback | N/A | Yes | Durable persistence needs Supabase |
 | Gallery (personal) | Yes | N/A | Optional | Local-first; enriched by backend judgements |
+| Same room, one phone | Yes | Not used | Not used | Runs on the device; opens offline after one visit |
 | Multiplayer rooms | No | Optional | Yes | Requires Supabase + schema RPCs |
 | Room vote scoring | No | N/A | Yes | `cast_room_vote` / `finalize_room_votes` |
 | Spectator mode | No | N/A | Yes | Watch the Game from Play with Friends, or `?join=CODE&watch=1` |

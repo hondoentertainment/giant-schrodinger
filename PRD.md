@@ -44,6 +44,7 @@ Repo name / GitHub Pages base path: `giant-schrodinger`. Product name in UI and 
 | Spectator mode | **Shipped** | Supabase | Watch the Game on live lobby; optional `?join=CODE&watch=1` |
 | Content report / moderation dashboard | **Shipped** | Supabase for reports | Lightweight safety, not a UGC marketplace |
 | Theme builder | **Shipped** | None | Share themes via URL hash |
+| Same room, one phone | **Shipped** | None | 2-8 players, secret votes, a House decoy line per pair (`src/data/houseLines.js`) |
 | PWA / offline page | **Shipped** | None | SW v2 |
 | i18n (EN / ES) | **Shipped** | None | |
 | Ranked / Elo | **Cloud for signed-in players** | Supabase Auth + migration | Guests stay device-only. Personal rating, not a public ladder |

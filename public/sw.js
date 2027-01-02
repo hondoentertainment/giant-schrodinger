@@ -15,7 +15,7 @@ function shouldSkipCache(url) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', OFFLINE_URL]))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', OFFLINE_URL]))
   );
   self.skipWaiting();
 });
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request);
+          const cached = await caches.match(request, { ignoreVary: true });
           return cached || caches.match(OFFLINE_URL);
         })
     );
@@ -94,7 +94,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    // Files are same-origin and hashed, so a `Vary: Origin` header must not hide
+    // a good copy from the page's own crossorigin script and font tags.
+    caches.match(request, { ignoreVary: true }).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((response) => {
         if (response.ok) {

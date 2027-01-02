@@ -27,6 +27,8 @@ const AsyncChains = lazy(() => import('./features/challenge/AsyncChains').then(m
 const AnalyticsView = lazy(() => import('./features/analytics/AnalyticsView').then(m => ({ default: m.AnalyticsView })))
 const ModerationDashboard = lazy(() => import('./features/analytics/ModerationDashboard').then(m => ({ default: m.ModerationDashboard })))
 const RankedPanel = lazy(() => import('./features/ranked/RankedPanel'))
+const loadCouchGame = () => import('./features/couch/CouchGame')
+const CouchGame = lazy(() => loadCouchGame().then(m => ({ default: m.CouchGame })))
 const PrivacyPolicy = lazy(() => import('./features/legal/LegalPages').then(m => ({ default: m.PrivacyPolicy })))
 const TermsOfUse = lazy(() => import('./features/legal/LegalPages').then(m => ({ default: m.TermsOfUse })))
 import { RoomLobby } from './features/room/RoomLobby'
@@ -43,6 +45,7 @@ import { initMediaHints } from './lib/initMediaHints'
 import { processOfflineQueue, getQueueCount } from './services/offlineQueue'
 import { scoreSubmission } from './services/gemini'
 import { initPWAInstall } from './lib/pwaInstall'
+import { keepAppForOffline } from './lib/offlineReady'
 import { initNativeShell } from './lib/nativeShell'
 
 function LoadingFallback() {
@@ -82,6 +85,8 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register(swPath).catch((err) => {
             console.error('Service worker registration failed:', err);
         });
+        // Same-room play has to open with no signal, so keep its files too.
+        keepAppForOffline(loadCouchGame).catch(() => {});
     });
 }
 
@@ -135,7 +140,7 @@ function GameContent() {
     const [roundData, setRoundData] = useState(null);
     const [judgePayload, setJudgePayload] = useState(() => parseJudgeShareUrl());
     const [challengePayload, setChallengePayload] = useState(() => parseChallengeUrl());
-    const hidePlayFooter = gameState === 'ROUND' || gameState === 'REVEAL'
+    const hidePlayFooter = gameState === 'ROUND' || gameState === 'REVEAL' || gameState === 'COUCH'
         || (isMultiplayer && roomPhase && roomPhase !== 'lobby');
     const layoutProps = {
         onPrivacy: () => setGameState('PRIVACY'),
@@ -223,7 +228,7 @@ function GameContent() {
         setChallengePayload(null);
     };
 
-    const showBrandHeader = gameState !== 'ROUND' && gameState !== 'REVEAL'
+    const showBrandHeader = gameState !== 'ROUND' && gameState !== 'REVEAL' && gameState !== 'COUCH'
         && !(isMultiplayer && roomPhase && roomPhase !== 'lobby');
     const headerEl = showBrandHeader ? (
         <div className="wordle-topbar sticky top-0 z-30 mb-1 flex w-full items-center justify-center">
@@ -308,6 +313,7 @@ function GameContent() {
                 {gameState === 'SHOP' && <Shop onBack={() => setGameState('LOBBY')} />}
                 {gameState === 'AI_SETTINGS' && <AISettings onBack={() => setGameState('LOBBY')} />}
                 {gameState === 'AI_BATTLE' && <AIBattle onDone={() => setGameState('LOBBY')} />}
+                {gameState === 'COUCH' && <CouchGame onBack={() => setGameState('LOBBY')} />}
                 {gameState === 'ROUND' && <Round onSubmit={handleRoundSubmit} />}
                 {gameState === 'REVEAL' && roundData && (
                     <Reveal submission={roundData.submission} assets={roundData.assets} />
