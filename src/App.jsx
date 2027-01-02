@@ -78,6 +78,8 @@ initMediaHints();
 trackRetention();
 initPWAInstall();
 
+const OFFLINE_COPY_DELAY_MS = 8000;
+
 // Register service worker for PWA
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -86,7 +88,8 @@ if ('serviceWorker' in navigator) {
             console.error('Service worker registration failed:', err);
         });
         // Same-room play has to open with no signal, so keep its files too.
-        keepAppForOffline(loadCouchGame).catch(() => {});
+        // Wait, so these downloads never compete with the first screen.
+        setTimeout(() => keepAppForOffline(loadCouchGame).catch(() => {}), OFFLINE_COPY_DELAY_MS);
     });
 }
 

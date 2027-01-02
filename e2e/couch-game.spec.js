@@ -39,12 +39,13 @@ async function playRound(page, names, pick) {
 
 test.describe('Same room, one phone', () => {
     test('a full game needs no profile, and keeps going with no signal', async ({ page, context }) => {
+        test.setTimeout(60000);
         await page.goto('./');
         // Cached by the worker once it has the same-room files.
         await expect.poll(() => page.evaluate(async () => {
             const urls = (await Promise.all((await caches.keys()).map(async (key) => (await caches.open(key)).keys()))).flat();
             return urls.some(({ url }) => /CouchGame/.test(url));
-        }), { timeout: 20000 }).toBe(true);
+        }), { timeout: 25000 }).toBe(true);
         await page.waitForLoadState('networkidle');
         await context.setOffline(true);
         await page.reload();
